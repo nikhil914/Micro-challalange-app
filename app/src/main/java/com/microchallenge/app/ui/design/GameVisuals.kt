@@ -82,6 +82,16 @@ object GameVisuals {
         art("RHYTHM_TAP", GameArt.ICON_DROP)
         label("STACK_TOWER", "|||")
         art("TWIN_SCENES", GameArt.ICON_STAR)
+        label("MISSING_SIGN", "7?3")
+        label("COIN_COUNT", "50")
+        label("CLOCK_READ", "3:15")
+        label("MATCH_BACK", "N-1")
+        label("TRAIL_LINK", "1-A")
+        label("ARROW_SWIPE", "^v")
+        label("BACKWARD_DIGITS", "321")
+        label("REVERSE_RECALL", "<<")
+        label("STOP_SIGNAL", "STOP")
+        label("RIGHT_OR_WRONG", "=?")
     }
 
     fun glyph(type: ChallengeType): GameGlyph = glyphs[type] ?: GameGlyph.Art(GameArt.ICON_STAR)

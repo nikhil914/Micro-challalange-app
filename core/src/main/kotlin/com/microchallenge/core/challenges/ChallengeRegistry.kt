@@ -33,6 +33,14 @@ import com.microchallenge.core.challenges.games.MathBlitzSession
 import com.microchallenge.core.challenges.games.RhythmTapSession
 import com.microchallenge.core.challenges.games.StackTowerSession
 import com.microchallenge.core.challenges.games.TwinScenesSession
+import com.microchallenge.core.challenges.games.MissingSignSession
+import com.microchallenge.core.challenges.games.CoinCountSession
+import com.microchallenge.core.challenges.games.ClockReadSession
+import com.microchallenge.core.challenges.games.MatchBackSession
+import com.microchallenge.core.challenges.games.TrailLinkSession
+import com.microchallenge.core.challenges.games.ArrowSwipeSession
+import com.microchallenge.core.challenges.games.StopSignalSession
+import com.microchallenge.core.challenges.games.RightOrWrongSession
 import com.microchallenge.core.engine.Clock
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -73,6 +81,16 @@ object ChallengeRegistry {
         ChallengeType.RHYTHM_TAP to ChallengeFactory { d, r, c -> RhythmTapSession(d, r, c) },
         ChallengeType.STACK_TOWER to ChallengeFactory { d, r, c -> StackTowerSession(d, r, c) },
         ChallengeType.TWIN_SCENES to ChallengeFactory { d, r, c -> TwinScenesSession(d, r, c) },
+        ChallengeType.MISSING_SIGN to ChallengeFactory { d, r, c -> MissingSignSession(d, r, c) },
+        ChallengeType.COIN_COUNT to ChallengeFactory { d, r, c -> CoinCountSession(d, r, c) },
+        ChallengeType.CLOCK_READ to ChallengeFactory { d, r, c -> ClockReadSession(d, r, c) },
+        ChallengeType.MATCH_BACK to ChallengeFactory { d, r, c -> MatchBackSession(d, r, c) },
+        ChallengeType.TRAIL_LINK to ChallengeFactory { d, r, c -> TrailLinkSession(d, r, c) },
+        ChallengeType.ARROW_SWIPE to ChallengeFactory { d, r, c -> ArrowSwipeSession(d, r, c) },
+        ChallengeType.BACKWARD_DIGITS to ChallengeFactory { d, r, c -> NumberMemorySession(d, r, c, reversed = true) },
+        ChallengeType.REVERSE_RECALL to ChallengeFactory { d, r, c -> SequenceMemorySession(d, r, c, reversed = true) },
+        ChallengeType.STOP_SIGNAL to ChallengeFactory { d, r, c -> StopSignalSession(d, r, c) },
+        ChallengeType.RIGHT_OR_WRONG to ChallengeFactory { d, r, c -> RightOrWrongSession(d, r, c) },
     )
 
     fun create(type: ChallengeType, difficulty: Int, random: Random, clock: Clock): ChallengeSession =
