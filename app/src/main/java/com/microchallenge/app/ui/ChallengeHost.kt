@@ -55,6 +55,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.microchallenge.app.Screen
 import com.microchallenge.app.games.ColorWordScreen
+import com.microchallenge.app.games.MissingSignScreen
+import com.microchallenge.app.games.CoinCountScreen
+import com.microchallenge.app.games.ClockReadScreen
+import com.microchallenge.app.games.MatchBackScreen
+import com.microchallenge.app.games.TrailLinkScreen
+import com.microchallenge.app.games.ArrowSwipeScreen
+import com.microchallenge.app.games.StopSignalScreen
+import com.microchallenge.app.games.RightOrWrongScreen
 import com.microchallenge.app.games.GoNoGoScreen
 import com.microchallenge.app.games.MathSprintScreen
 import com.microchallenge.app.games.NumberMemoryScreen
@@ -97,6 +105,14 @@ import com.microchallenge.core.challenges.games.WeighInSession
 import com.microchallenge.app.games.GlowGridScreen
 import com.microchallenge.app.games.TwinScenesScreen
 import com.microchallenge.core.challenges.games.TwinScenesSession
+import com.microchallenge.core.challenges.games.MissingSignSession
+import com.microchallenge.core.challenges.games.CoinCountSession
+import com.microchallenge.core.challenges.games.ClockReadSession
+import com.microchallenge.core.challenges.games.MatchBackSession
+import com.microchallenge.core.challenges.games.TrailLinkSession
+import com.microchallenge.core.challenges.games.ArrowSwipeSession
+import com.microchallenge.core.challenges.games.StopSignalSession
+import com.microchallenge.core.challenges.games.RightOrWrongSession
 import com.microchallenge.app.games.WordScrambleScreen
 import com.microchallenge.core.challenges.games.GlowGridSession
 import com.microchallenge.app.games.SlidingTileScreen
@@ -193,6 +209,14 @@ fun ChallengeHost(playing: Screen.Playing, hapticsOn: Boolean, onFinished: () ->
                 is RhythmTapSession -> RhythmTapScreen(session, elapsedMs, onInput)
                 is StackTowerSession -> StackTowerScreen(session, elapsedMs, onInput)
                 is TwinScenesSession -> TwinScenesScreen(session, elapsedMs, onInput)
+                is MissingSignSession -> MissingSignScreen(session, elapsedMs, onInput)
+                is CoinCountSession -> CoinCountScreen(session, elapsedMs, onInput)
+                is ClockReadSession -> ClockReadScreen(session, elapsedMs, onInput)
+                is MatchBackSession -> MatchBackScreen(session, elapsedMs, onInput)
+                is TrailLinkSession -> TrailLinkScreen(session, elapsedMs, onInput)
+                is ArrowSwipeSession -> ArrowSwipeScreen(session, elapsedMs, onInput)
+                is StopSignalSession -> StopSignalScreen(session, elapsedMs, onInput)
+                is RightOrWrongSession -> RightOrWrongScreen(session, elapsedMs, onInput)
                 else -> Text("Unknown challenge")
             }
         }

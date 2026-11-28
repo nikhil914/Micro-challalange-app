@@ -84,10 +84,15 @@ fun SequenceMemoryScreen(session: SequenceMemorySession, elapsedMs: Long, onInpu
     }
 
     val (title, subtitle) = when (phase) {
-        Phase.PLAYBACK -> "Watch" to (if (step >= 0) "Tile ${step + 1} of $total" else "Incoming…")
-        Phase.INPUT -> "Your turn" to "${session.progress} of $total"
+        Phase.PLAYBACK -> "Watch" to when {
+            step >= 0 -> "Tile ${step + 1} of $total"
+            session.reversed -> "Then tap them back in reverse"
+            else -> "Incoming…"
+        }
+        Phase.INPUT -> (if (session.reversed) "Backward" else "Your turn") to
+            (if (session.reversed) "Last to first · ${session.progress} of $total" else "${session.progress} of $total")
         Phase.DONE -> when {
-            session.progress == total -> "Flawless" to "All $total in order"
+            session.progress == total -> "Flawless" to (if (session.reversed) "All $total in reverse" else "All $total in order")
             session.wrongTile >= 0 -> "Miss" to "${session.progress} of $total correct · order shown"
             else -> "Time's up" to "${session.progress} of $total correct"
         }
@@ -145,9 +150,9 @@ fun SequenceMemoryScreen(session: SequenceMemorySession, elapsedMs: Long, onInpu
                                 index == flashTile && elapsedMs - flashAt < TAP_FLASH_MS -> TileLook.TAPPED
                                 else -> TileLook.IDLE
                             }
-                            // After the run, show where each step was, to help the player learn.
+                            // After the run, show where each step was (in tapping order), to help the player learn.
                             val order = if (phase == Phase.DONE) {
-                                session.sequence.withIndex().filter { it.value == index }.map { it.index + 1 }
+                                session.expected.withIndex().filter { it.value == index }.map { it.index + 1 }
                             } else {
                                 emptyList()
                             }

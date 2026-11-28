@@ -68,6 +68,7 @@ fun NumberMemoryScreen(session: NumberMemorySession, elapsedMs: Long, onInput: (
         when (phase) {
             Phase.SHOW -> ShowPhase(
                 digits = session.digits,
+                reversed = session.reversed,
                 fraction = (remaining.toFloat() / session.showMs).coerceIn(0f, 1f),
                 onReady = {
                     session.startInput()
@@ -75,6 +76,7 @@ fun NumberMemoryScreen(session: NumberMemorySession, elapsedMs: Long, onInput: (
                 },
             )
             Phase.INPUT -> InputPhase(
+                title = if (session.reversed) "Now type it backward" else "Punch it in",
                 length = session.length,
                 input = session.input,
                 cursorVisible = (elapsedMs / 500) % 2 == 0L,
@@ -94,7 +96,7 @@ fun NumberMemoryScreen(session: NumberMemorySession, elapsedMs: Long, onInput: (
                     onInput()
                 },
             )
-            Phase.DONE -> DonePhase(digits = session.digits, input = session.input)
+            Phase.DONE -> DonePhase(digits = session.answer, input = session.input)
         }
     }
 }
@@ -111,10 +113,10 @@ private fun digitStyle(length: Int): TextStyle = TextStyle(
 )
 
 @Composable
-private fun ColumnScope.ShowPhase(digits: String, fraction: Float, onReady: () -> Unit) {
+private fun ColumnScope.ShowPhase(digits: String, reversed: Boolean, fraction: Float, onReady: () -> Unit) {
     Spacer(Modifier.height(24.dp))
     Text(
-        "Lock it in",
+        if (reversed) "Lock it in · you'll type it backward" else "Lock it in",
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.semantics { heading() },
     )
@@ -166,6 +168,7 @@ private fun ColumnScope.ShowPhase(digits: String, fraction: Float, onReady: () -
 
 @Composable
 private fun ColumnScope.InputPhase(
+    title: String,
     length: Int,
     input: String,
     cursorVisible: Boolean,
@@ -174,7 +177,7 @@ private fun ColumnScope.InputPhase(
     onSubmit: () -> Unit,
 ) {
     Text(
-        "Punch it in",
+        title,
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.semantics { heading() },
     )
