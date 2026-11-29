@@ -18,16 +18,21 @@ import kotlin.random.Random
  *
  * Input can be built with [typeDigit]/[backspace] and sent with [submit], or sent
  * in one go with [submit] (answer). If time runs out, whatever was typed is scored.
+ *
+ * With [reversed] set this is Backward Digits: same rules, but the answer is the
+ * digits in reverse order, and the run is given one extra second of viewing time.
  */
 class NumberMemorySession(
     difficulty: Int,
     random: Random,
     private val clock: Clock,
+    /** Backward Digits variant: the player types the digits in reverse order. */
+    val reversed: Boolean = false,
 ) : ChallengeSession {
 
     enum class Phase { SHOW, INPUT, DONE }
 
-    override val type: ChallengeType = ChallengeType.NUMBER_MEMORY
+    override val type: ChallengeType = if (reversed) ChallengeType.BACKWARD_DIGITS else ChallengeType.NUMBER_MEMORY
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -49,8 +54,11 @@ class NumberMemorySession(
         }
     }
 
-    /** How long the digits stay visible, ms. 2600 at level 1, 4000 at level 10. */
-    val showMs: Long = 2000L + length * 200L
+    /** What the player must type: [digits], or [digits] reversed in the Backward Digits variant. */
+    val answer: String = if (reversed) digits.reversed() else digits
+
+    /** How long the digits stay visible, ms. 2600 at level 1, 4000 at level 10 (+1 s when reversed). */
+    val showMs: Long = 2000L + length * 200L + if (reversed) 1000L else 0L
 
     private var inputStartedEarlyAt: Long = -1L
     private var submitted: Boolean = false
@@ -117,7 +125,7 @@ class NumberMemorySession(
     }
 
     private fun evaluate() {
-        correctDigits = input.indices.count { input[it] == digits[it] }
+        correctDigits = input.indices.count { input[it] == answer[it] }
     }
 
     override fun finish(): ChallengeResult {
