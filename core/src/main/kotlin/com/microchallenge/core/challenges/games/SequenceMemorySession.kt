@@ -16,11 +16,16 @@ import kotlin.random.Random
  *
  * Grid is 3x3, or 4x4 from level 7. Sequence length is 3 + level/2 (3..8) and each
  * tile is lit for 600 - 30*level ms.
+ *
+ * With [reversed] set this is Reverse Recall: the player taps the order back from the
+ * last tile to the first.
  */
 class SequenceMemorySession(
     difficulty: Int,
     random: Random,
     private val clock: Clock,
+    /** Reverse Recall variant: tap the tiles back from last to first. */
+    val reversed: Boolean = false,
 ) : ChallengeSession {
 
     enum class Phase { PLAYBACK, INPUT, DONE }
@@ -28,7 +33,7 @@ class SequenceMemorySession(
     /** Outcome of a [tap]. */
     enum class TapResult { CORRECT, COMPLETED, WRONG, IGNORED }
 
-    override val type: ChallengeType = ChallengeType.SEQUENCE_MEMORY
+    override val type: ChallengeType = if (reversed) ChallengeType.REVERSE_RECALL else ChallengeType.SEQUENCE_MEMORY
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -46,6 +51,9 @@ class SequenceMemorySession(
             if (t != lastOrNull()) add(t) // no immediate repeats: they are hard to see
         }
     }
+
+    /** The order the player must tap: [sequence], or [sequence] reversed in Reverse Recall. */
+    val expected: List<Int> = if (reversed) sequence.reversed() else sequence
 
     /** How long each tile stays lit, ms. */
     val litMs: Long = 600L - this.difficulty * 30L
@@ -103,7 +111,7 @@ class SequenceMemorySession(
 
     fun tap(index: Int): TapResult {
         if (phase != Phase.INPUT || index !in 0 until tileCount) return TapResult.IGNORED
-        return if (index == sequence[progress]) {
+        return if (index == expected[progress]) {
             progress++
             lastCorrectTile = index
             if (progress == sequence.size) {
