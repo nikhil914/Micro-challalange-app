@@ -1,0 +1,8 @@
+// Fill in your Apple Developer team id to run on a device. Simulator builds work without it.
+TEAM_ID=
+
+APP_NAME=MicroMind
+BUNDLE_ID=com.microchallenge.app
+
+MARKETING_VERSION=0.6.0
+CURRENT_PROJECT_VERSION=1

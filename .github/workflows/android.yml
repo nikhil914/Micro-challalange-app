@@ -23,10 +23,14 @@ jobs:
       # ubuntu-latest ships the Android SDK and sets ANDROID_HOME,
       # so settings.gradle.kts includes the :app module.
       - name: Core unit tests
-        run: ./gradlew :core:test --stacktrace
+        run: ./gradlew :core:jvmTest --stacktrace
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
+
+      # Kotlin Multiplatform shell (shared UI for Android + iOS). iOS is built on a Mac.
+      - name: Build KMP Android shell
+        run: ./gradlew :androidApp:assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
