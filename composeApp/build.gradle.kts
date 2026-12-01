@@ -16,7 +16,6 @@ kotlin {
         minSdk = libs.versions.androidMinSdk.get().toInt()
         // Compose Multiplatform resources need Android resource processing.
         androidResources { enable = true }
-        compilerOptions.configure { jvmTarget.set(JvmTarget.JVM_17) }
     }
 
     // iOS: one static framework, linked by iosApp/ through embedAndSignAppleFrameworkForXcode.
@@ -50,7 +49,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
-        val desktopMain by getting {
+        named("desktopMain") {
             dependencies {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.kotlinx.coroutines.swing)
