@@ -7,3 +7,8 @@ local.properties
 captures/
 *.jks
 *.keystore
+.DS_Store
+xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+iosApp/build/
