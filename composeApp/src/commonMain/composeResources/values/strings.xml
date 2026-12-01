@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MicroMind</string>
+    <string name="shell_tagline">%1$d games, one shared codebase</string>
+    <string name="shell_running_on">Running on %1$s</string>
+</resources>

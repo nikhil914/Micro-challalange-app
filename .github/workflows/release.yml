@@ -68,7 +68,7 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew :core:test :app:assembleRelease :app:bundleRelease --stacktrace
+        run: ./gradlew :core:jvmTest :app:assembleRelease :app:bundleRelease --stacktrace
 
       - name: Collect outputs
         run: |
