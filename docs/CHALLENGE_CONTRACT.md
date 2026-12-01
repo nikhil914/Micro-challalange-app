@@ -1,6 +1,6 @@
 # Challenge contract (read before adding a game)
 
-Core (pure Kotlin, `core/src/main/kotlin/com/microchallenge/core/`):
+Core (Kotlin Multiplatform, common code only, `core/src/commonMain/kotlin/com/microchallenge/core/`):
 - `model/ChallengeType.kt` — enum of all games.
 - `challenges/ChallengeSession.kt` — `ChallengeSession` interface, `Scoring` helpers, difficulty 1..10.
 - `challenges/ChallengeRegistry.kt` — maps type to constructor `XSession(difficulty: Int, random: Random, clock: Clock)`.
@@ -17,7 +17,9 @@ Each game session:
 - Must be safe if `finish()` is called at 10 s without any input (score 0, performance 0).
 - Difficulty knob scales across 1..10 meaningfully.
 
-Tests: `core/src/test/kotlin/com/microchallenge/core/games/XSessionTest.kt`, JUnit4 + kotlin.test, use `FakeClock`.
+Tests: `core/src/commonTest/kotlin/com/microchallenge/core/games/XSessionTest.kt`, kotlin.test only (`kotlin.test.Test`), use `FakeClock`. Run with `./gradlew :core:jvmTest` (`:core:allTests` on a Mac adds the iOS simulator).
+
+No JVM-only APIs in core: no `java.*`, `Math.*`, `System.*` or `String.format`. Use `kotlin.math`, and `roundHalfUp` / `formatFixed` from `core/text/Numbers.kt`.
 
 UI (Android, Jetpack Compose Material3, `app/src/main/java/com/microchallenge/app/games/XScreen.kt`):
 ```kotlin
