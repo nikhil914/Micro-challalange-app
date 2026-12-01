@@ -1,0 +1,234 @@
+package com.microchallenge.core.shell
+
+import com.microchallenge.core.challenges.ChallengeRegistry
+import com.microchallenge.core.engine.ChallengePicker
+import com.microchallenge.core.engine.Clock
+import com.microchallenge.core.engine.Countdown
+import com.microchallenge.core.engine.LocalDays
+import com.microchallenge.core.engine.PausableClock
+import com.microchallenge.core.engine.Progression
+import com.microchallenge.core.engine.StreakTracker
+import com.microchallenge.core.model.ChallengeType
+import com.microchallenge.core.model.Skill
+import com.microchallenge.core.store.KeyValueStore
+import com.microchallenge.core.store.ProgressRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlin.random.Random
+
+/**
+ * The app shell's state machine: navigation, starting and finishing plays, settings,
+ * and pausing on background. Pure Kotlin, so it runs and is tested on every platform;
+ * the multiplatform ViewModel in composeApp only owns one of these.
+ *
+ * @param clock platform monotonic + wall clock.
+ * @param today epoch day in the user's time zone; injectable for tests.
+ * @param random source for Quick Play picks and non-daily sessions.
+ */
+class AppController(
+    private val store: KeyValueStore,
+    private val clock: Clock,
+    private val today: () -> Long = { LocalDays.today() },
+    private val random: Random = Random.Default,
+) {
+    val repo = ProgressRepository(store)
+
+    private var playClock = PausableClock(clock)
+    private var backgroundedAtMs = -1L
+
+    private val _state = MutableStateFlow(initialState())
+    val state: StateFlow<AppState> = _state.asStateFlow()
+
+    private val screen: Screen get() = _state.value.screen
+    private val settings: AppSettings get() = _state.value.settings
+
+    private fun initialState(): AppState {
+        val s = AppSettings(
+            hapticsOn = store.getBoolean(K_HAPTICS, true),
+            reduceMotion = store.getBoolean(K_REDUCE_MOTION, false),
+            autoStartOnOpen = store.getBoolean(K_AUTO_START, false),
+            soundOn = store.getBoolean(K_SOUND, false),
+        )
+        return AppState(screen = if (s.autoStartOnOpen) nextIntro() else Screen.Home, settings = s)
+    }
+
+    private fun setScreen(s: Screen) = _state.update { it.copy(screen = s) }
+
+    // Read-only helpers for the UI.
+
+    fun today(): Long = today.invoke()
+
+    fun rankTitle(): String = Progression.rankFor(repo.xp()).title
+
+    fun streakNow(): Int = StreakTracker.displayed(repo.streak(), today())
+
+    fun playsToday(): Int {
+        val day = today()
+        return repo.history().count { it.day == day }
+    }
+
+    fun dailyType(): ChallengeType = ChallengePicker.dailyType(today())
+
+    /** Last games played, newest first, without repeats. */
+    fun recentGames(): List<ChallengeType> = repo.recentTypes().asReversed().distinct()
+
+    // Navigation.
+
+    private fun nextIntro(): Screen.Intro {
+        val type = ChallengePicker.pick(repo.recentTypes(), repo.playCounts(), random)
+        return Screen.Intro(type, repo.nextDifficulty(type), isDaily = false, random = true)
+    }
+
+    /** Quick Play: a random game picked for variety. */
+    fun newChallenge() = setScreen(nextIntro())
+
+    fun openGame(type: ChallengeType) =
+        setScreen(Screen.Intro(type, repo.nextDifficulty(type), isDaily = false))
+
+    fun showTab(t: Tab) = _state.update {
+        it.copy(
+            tab = t,
+            screen = when (t) {
+                Tab.PLAY -> Screen.Home
+                Tab.GAMES -> Screen.Library
+                Tab.PROGRESS -> Screen.Stats
+            },
+        )
+    }
+
+    fun showLibrary(filter: Skill?) {
+        _state.update { it.copy(libraryFilter = filter) }
+        showTab(Tab.GAMES)
+    }
+
+    fun pickLibraryFilter(filter: Skill?) = _state.update { it.copy(libraryFilter = filter) }
+
+    /** True when a back gesture or button has somewhere to go (never during play, never on Home). */
+    fun canGoBack(): Boolean = screen !is Screen.Home && screen !is Screen.Playing
+
+    /** Leave an intro or result and go back to the tab the user came from. */
+    fun goBack() {
+        when (screen) {
+            Screen.Settings -> showTab(Tab.PROGRESS)
+            Screen.Library, Screen.Stats -> showTab(Tab.PLAY)
+            is Screen.Playing, Screen.Home -> Unit
+            else -> showTab(_state.value.tab)
+        }
+    }
+
+    /** Replay the game just finished, at its updated level. A daily retry is a normal (non-daily) play. */
+    fun retry() {
+        val type = (screen as? Screen.Result)?.result?.type ?: return
+        setScreen(Screen.Intro(type, repo.nextDifficulty(type), isDaily = false, autoStart = true))
+    }
+
+    fun openDaily() {
+        val day = today()
+        if (repo.isDailyDone(day)) { showTab(Tab.PLAY); return }
+        val type = ChallengePicker.dailyType(day)
+        // Daily uses a fixed mid difficulty so scores are comparable between players.
+        setScreen(Screen.Intro(type, DAILY_DIFFICULTY, isDaily = true))
+    }
+
+    fun showStats() = showTab(Tab.PROGRESS)
+
+    fun showSettings() = setScreen(Screen.Settings)
+
+    // Playing.
+
+    fun start() {
+        val intro = screen as? Screen.Intro ?: return
+        playClock = PausableClock(clock)
+        val sessionRandom = if (intro.isDaily) Random(ChallengePicker.dailySeed(today())) else random
+        val session = ChallengeRegistry.create(intro.type, intro.difficulty, sessionRandom, playClock)
+        val countdown = Countdown(playClock).also { it.start() }
+        setScreen(Screen.Playing(session, countdown, intro.isDaily))
+    }
+
+    /** Called by the host when time is up or the session completes early. */
+    fun finish() {
+        val playing = screen as? Screen.Playing ?: return
+        val result = playing.session.finish().copy(timestampMs = clock.wallMs())
+        val prevBest = repo.best(result.type)
+        val prevRank = Progression.rankFor(repo.xp())
+        val streakBefore = streakNow()
+        val isBest = repo.record(result, today(), playing.isDaily)
+        val xp = repo.xp()
+        val rank = Progression.rankFor(xp)
+        val streakAfter = streakNow()
+        setScreen(
+            Screen.Result(
+                result, isBest, prevBest, streakAfter, playing.isDaily,
+                xpGain = repo.lastXpGain, xpTotal = xp, rank = rank,
+                rankedUp = rank.ordinal > prevRank.ordinal, combo = repo.combo(),
+                streakMilestone = if (streakAfter > streakBefore && streakAfter in STREAK_MILESTONES) streakAfter else 0,
+            ),
+        )
+    }
+
+    // Settings.
+
+    private fun updateSettings(key: String, value: Boolean, change: AppSettings.() -> AppSettings) {
+        store.putBoolean(key, value)
+        _state.update { it.copy(settings = it.settings.change()) }
+    }
+
+    fun setHaptics(on: Boolean) = updateSettings(K_HAPTICS, on) { copy(hapticsOn = on) }
+
+    fun setMotionReduced(on: Boolean) = updateSettings(K_REDUCE_MOTION, on) { copy(reduceMotion = on) }
+
+    fun setAutoStart(on: Boolean) = updateSettings(K_AUTO_START, on) { copy(autoStartOnOpen = on) }
+
+    fun setSound(on: Boolean) = updateSettings(K_SOUND, on) { copy(soundOn = on) }
+
+    /** Wipes progress but keeps the user's settings. */
+    fun resetProgress() {
+        val s = settings
+        repo.reset()
+        store.putBoolean(K_HAPTICS, s.hapticsOn)
+        store.putBoolean(K_REDUCE_MOTION, s.reduceMotion)
+        store.putBoolean(K_AUTO_START, s.autoStartOnOpen)
+        store.putBoolean(K_SOUND, s.soundOn)
+        setScreen(Screen.Settings)
+    }
+
+    // Lifecycle.
+
+    /** App left the foreground (Android onStop, iOS background): freeze challenge time. */
+    fun onBackground() {
+        playClock.pause()
+        backgroundedAtMs = clock.monotonicMs()
+    }
+
+    /**
+     * App came back to the foreground. After a real break (not a quick app switch under
+     * [REOPEN_THRESHOLD_MS]) the app reopens on the Play tab, or straight into a
+     * fresh challenge when "Start a challenge on open" is on.
+     */
+    fun onForeground() {
+        val away = if (backgroundedAtMs < 0) 0 else clock.monotonicMs() - backgroundedAtMs
+        backgroundedAtMs = -1L
+        when (screen) {
+            is Screen.Playing -> playClock.resume()
+            is Screen.Result, Screen.Stats, Screen.Settings, Screen.Library, Screen.Home ->
+                if (away >= REOPEN_THRESHOLD_MS) {
+                    if (settings.autoStartOnOpen) newChallenge() else showTab(Tab.PLAY)
+                }
+            is Screen.Intro -> Unit
+        }
+    }
+
+    companion object {
+        const val DAILY_DIFFICULTY = 5
+        const val REOPEN_THRESHOLD_MS = 30_000L
+        /** Rounds per day that fill the daily goal ring on the Play tab. */
+        const val DAILY_GOAL = 3
+        val STREAK_MILESTONES = setOf(3, 7, 14, 30, 50, 100, 200, 365)
+        private const val K_HAPTICS = "setting_haptics"
+        private const val K_REDUCE_MOTION = "setting_reduce_motion"
+        private const val K_AUTO_START = "setting_auto_start"
+        private const val K_SOUND = "setting_sound"
+    }
+}
