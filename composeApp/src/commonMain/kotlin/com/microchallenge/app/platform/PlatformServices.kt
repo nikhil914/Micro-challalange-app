@@ -15,4 +15,5 @@ class PlatformServices(
     val sound: SoundEngine = SoundEngine.None,
     val share: ShareSheet = ShareSheet { },
     val launchActions: LaunchActions = LaunchActions(),
+    val chrome: SystemChrome = SystemChrome { },
 )
