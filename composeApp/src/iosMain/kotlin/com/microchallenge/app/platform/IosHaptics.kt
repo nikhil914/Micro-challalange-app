@@ -14,6 +14,20 @@ class IosHaptics : HapticEngine {
     private val heavy = UIImpactFeedbackGenerator(UIImpactFeedbackStyle.UIImpactFeedbackStyleHeavy)
     private val notification = UINotificationFeedbackGenerator()
 
+    init {
+        // prepare() wakes the Taptic Engine for a few seconds, so the next tap fires with
+        // no start-up delay. Re-armed after every haptic, which covers a whole 10 s game.
+        prepareAll()
+    }
+
+    private fun prepareAll() {
+        selection.prepare()
+        light.prepare()
+        medium.prepare()
+        heavy.prepare()
+        notification.prepare()
+    }
+
     override fun perform(haptic: Haptic) {
         when (haptic) {
             Haptic.Selection -> selection.selectionChanged()
@@ -23,5 +37,6 @@ class IosHaptics : HapticEngine {
             Haptic.Success -> notification.notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeSuccess)
             Haptic.Error -> notification.notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeError)
         }
+        prepareAll()
     }
 }
