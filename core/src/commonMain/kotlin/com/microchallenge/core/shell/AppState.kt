@@ -1,0 +1,71 @@
+package com.microchallenge.core.shell
+
+import com.microchallenge.core.challenges.ChallengeSession
+import com.microchallenge.core.engine.Countdown
+import com.microchallenge.core.engine.Rank
+import com.microchallenge.core.engine.XpGain
+import com.microchallenge.core.model.ChallengeResult
+import com.microchallenge.core.model.ChallengeType
+import com.microchallenge.core.model.Skill
+
+/** The three bottom-bar destinations. */
+enum class Tab { PLAY, GAMES, PROGRESS }
+
+/** What the app shell is showing. */
+sealed interface Screen {
+    /** Play tab: daily challenge, quick play, daily goal and game rows. */
+    data object Home : Screen
+    /** Games tab: every game in a grid, filterable by skill. */
+    data object Library : Screen
+    data class Intro(
+        val type: ChallengeType,
+        val difficulty: Int,
+        val isDaily: Boolean,
+        /** Skip the PLAY button and go straight to 3-2-1 (used by Retry). */
+        val autoStart: Boolean = false,
+        /** Picked at random by Quick Play, so the intro offers "Try another". */
+        val random: Boolean = false,
+    ) : Screen
+    data class Playing(
+        val session: ChallengeSession,
+        val countdown: Countdown,
+        val isDaily: Boolean,
+    ) : Screen
+    data class Result(
+        val result: ChallengeResult,
+        val isBest: Boolean,
+        val previousBest: Int,
+        val streak: Int,
+        val isDaily: Boolean,
+        val xpGain: XpGain,
+        val xpTotal: Int,
+        val rank: Rank,
+        val rankedUp: Boolean,
+        val combo: Int,
+        /** Streak length just reached if it is a milestone (3, 7, 14...), else 0. */
+        val streakMilestone: Int = 0,
+    ) : Screen
+    /** Progress tab. */
+    data object Stats : Screen
+    data object Settings : Screen
+}
+
+/** User settings, persisted in the key/value store. */
+data class AppSettings(
+    val hapticsOn: Boolean = true,
+    val reduceMotion: Boolean = false,
+    /** Start a random challenge straight away when the app opens (the original one-tap loop). */
+    val autoStartOnOpen: Boolean = false,
+    /** Sound effects; off by default (roadmap). */
+    val soundOn: Boolean = false,
+)
+
+/** Everything the shell UI renders from, as one immutable snapshot. */
+data class AppState(
+    val screen: Screen = Screen.Home,
+    /** Bottom-bar tab the user is on; leaving a game returns here. */
+    val tab: Tab = Tab.PLAY,
+    /** Skill filter on the Games tab; null shows every game. */
+    val libraryFilter: Skill? = null,
+    val settings: AppSettings = AppSettings(),
+)
