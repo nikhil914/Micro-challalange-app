@@ -21,15 +21,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # ubuntu-latest ships the Android SDK and sets ANDROID_HOME,
-      # so settings.gradle.kts includes the :app module.
+      # so settings.gradle.kts includes :composeApp and :androidApp. iOS is built on a Mac.
       - name: Core unit tests
         run: ./gradlew :core:jvmTest --stacktrace
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
-
-      # Kotlin Multiplatform shell (shared UI for Android + iOS). iOS is built on a Mac.
-      - name: Build KMP Android shell
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
       - name: Shared UI tests (desktop JVM)
@@ -39,7 +35,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: micromind-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: androidApp/build/outputs/apk/debug/*.apk
           retention-days: 7
 
       - name: Upload test reports

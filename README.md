@@ -1,16 +1,15 @@
 # MicroMind: 10-second brain challenges
 
-Android app (Kotlin, Jetpack Compose), moving to Kotlin Multiplatform for iOS. Every time you open it, you get one 10-second micro-challenge:
+Android and iOS app (Kotlin Multiplatform, Compose Multiplatform). Every time you open it, you get one 10-second micro-challenge:
 a memory test, reaction game or tiny puzzle. Built as a game for teens and adults (13+): XP, ranks, hot-run combos, streaks. Scores, streaks and levels are stored on the device in a TinyDB-style key/value store.
 
 ## Modules
-The project is moving to Kotlin Multiplatform + Compose Multiplatform (Android + iOS 15+), one phase at a time.
+Kotlin Multiplatform + Compose Multiplatform: one codebase for Android 8.0+ and iOS 15+, plus a desktop window for quick UI checks.
 
 - `core/`: game logic in Kotlin Multiplatform common code (JVM + iOS targets). No platform APIs. Tests in `commonTest`.
-- `composeApp/`: shared Compose Multiplatform UI (Android library, iOS static framework `ComposeApp`, desktop JVM). Currently a launcher shell.
-- `androidApp/`: Android launcher for `composeApp` (`com.microchallenge.app.kmp` until it replaces `app/`).
+- `composeApp/`: the whole UI in common code: every game screen, the shell (Play, Games, Progress, Settings), design system, fonts and sounds (`composeResources/`). Platform bridges (storage, clock, haptics, sound, share) live in `androidMain`, `iosMain` and `desktopMain`.
+- `androidApp/`: Android app (`com.microchallenge.app`), a thin `MainActivity` that hosts `App()`.
 - `iosApp/`: Xcode project (SwiftUI) that hosts `composeApp` through `MainViewController()`.
-- `app/`: the current Android app (Jetpack Compose). Still the shipping app until its UI moves into `composeApp`.
 
 Toolchain: Kotlin 2.4.21, Compose Multiplatform 1.12.2, AGP 9.5.3, Gradle 9.6.1, JDK 17+. iOS needs Xcode 16 or newer.
 
@@ -21,11 +20,9 @@ Open the folder in Android Studio (with the Kotlin Multiplatform plugin) and let
 # Core logic tests (JVM)
 ./gradlew :core:jvmTest
 
-# Current Android app
-./gradlew :app:assembleDebug
-
-# KMP shell: Android APK, desktop window, iOS framework
+# Android APK, shared UI tests, desktop window, iOS framework
 ./gradlew :androidApp:assembleDebug
+./gradlew :composeApp:desktopTest
 ./gradlew :composeApp:run
 ./gradlew :composeApp:compileKotlinIosSimulatorArm64
 
