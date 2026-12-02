@@ -40,7 +40,7 @@ For a real iPhone, put your team id in `iosApp/Configuration/Config.xcconfig` (`
 Simulator first, then at least one real device, ideally one with ProMotion (120 Hz).
 
 **Launch and layout**
-- [ ] Dark launch screen, no white flash, app icon shows the timer ring and bolt.
+- [ ] Dark launch screen, no white flash, app icon shows the glowing brain.
 - [ ] Nothing sits under the notch, Dynamic Island or home indicator; the bottom bar clears the home indicator.
 - [ ] Portrait only; rotating the phone does nothing.
 
@@ -77,4 +77,4 @@ Simulator first, then at least one real device, ideally one with ProMotion (120 
 5. Export compliance is answered in `Info.plist` (`ITSAppUsesNonExemptEncryption = NO`).
 6. Age rating: no objectionable content; 4+ is accurate (the game targets 13+ by design, not by content).
 7. Screenshots: 6.9" iPhone (1320 x 2868) is required; capture from the iPhone 16 Pro Max simulator with **File > Save Screen**.
-8. App icon: `Assets.xcassets/AppIcon` (1024 px, no transparency). Source: `docs/brand/icon.svg`.
+8. App icon: `Assets.xcassets/AppIcon` (1024 px, no transparency). Source: `docs/brand/icon-1024.png`.
