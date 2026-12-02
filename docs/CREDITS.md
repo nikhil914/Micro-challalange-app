@@ -1,7 +1,9 @@
 # Credits and licences
 
 MicroMind ships no third-party game code, images or sounds. The only third-party assets are
-the two fonts listed under [Fonts](#fonts). All game logic is
+the two fonts listed under [Fonts](#fonts). The sound effects in
+`composeApp/src/commonMain/composeResources/files/sfx/` are synthesized by
+`tools/sfx/generate_sfx.py` and are original to this project. All game logic is
 original Kotlin, and all game art is drawn at runtime with Compose Canvas
 (`app/src/main/java/com/microchallenge/app/games/GameArt.kt`).
 
