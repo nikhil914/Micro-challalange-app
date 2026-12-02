@@ -1,11 +1,19 @@
 package com.microchallenge.app.platform
 
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PlatformContractsTest {
+    @Test fun composeHapticTypesMapToNativeStrengths() {
+        assertEquals(Haptic.Heavy, HapticFeedbackBridge.map(HapticFeedbackType.LongPress))
+        assertEquals(Haptic.Selection, HapticFeedbackBridge.map(HapticFeedbackType.TextHandleMove))
+        assertEquals(Haptic.Success, HapticFeedbackBridge.map(HapticFeedbackType.Confirm))
+        assertEquals(Haptic.Error, HapticFeedbackBridge.map(HapticFeedbackType.Reject))
+    }
+
     @Test fun launchActionParsesShortcutIdsAndTypes() {
         assertEquals(LaunchAction.Daily, LaunchAction.parse("daily"))
         assertEquals(LaunchAction.Daily, LaunchAction.parse("com.microchallenge.app.daily"))

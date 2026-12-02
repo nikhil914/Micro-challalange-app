@@ -9,21 +9,34 @@ android {
     compileSdk = libs.versions.androidCompileSdk.get().toInt()
 
     defaultConfig {
-        // Separate id while the legacy :app is still the shipping app, so both install side by side.
-        // Becomes com.microchallenge.app when :app is removed (Phase 4).
-        applicationId = "com.microchallenge.app.kmp"
+        applicationId = "com.microchallenge.app"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
+        // CI passes these from the git tag (v1.2.3) and run number.
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("VERSION_NAME") ?: "0.6.0-kmp"
+        versionName = System.getenv("VERSION_NAME") ?: "0.7.0"
+    }
+
+    // Release signing comes from env vars (set by CI from GitHub secrets).
+    // Without them, release builds fall back to the debug key: installable, not Play-ready.
+    val releaseKeystore = System.getenv("SIGNING_KEYSTORE_PATH")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = releaseKeystore
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
