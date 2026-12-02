@@ -13,6 +13,11 @@ kotlin {
     iosSimulatorArm64()
 
     sourceSets {
+        commonMain.dependencies {
+            // Both appear in core's public API (StateFlow, TimeZone/Instant).
+            api(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.datetime)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
