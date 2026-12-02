@@ -2,7 +2,14 @@ package com.microchallenge.app.platform
 
 import com.microchallenge.core.engine.SystemClockJvm
 import com.microchallenge.core.store.KeyValueStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
+import java.io.ByteArrayInputStream
 import java.util.prefs.Preferences
+import javax.sound.sampled.AudioSystem
+import javax.sound.sampled.Clip
 
 /** Key/value store on java.util.prefs (per-user, survives restarts). */
 class PreferencesStore(private val prefs: Preferences = Preferences.userRoot().node("micromind/tinydb")) : KeyValueStore {
@@ -18,4 +25,44 @@ class PreferencesStore(private val prefs: Preferences = Preferences.userRoot().n
     override fun clear() = prefs.clear()
 }
 
-fun desktopPlatformServices(): PlatformServices = PlatformServices(store = PreferencesStore(), clock = SystemClockJvm)
+/** javax.sound Clips, one per effect. Desktop is for development, so failures are ignored. */
+class DesktopSound : SoundEngine {
+    private var clips: Map<Sfx, Clip> = emptyMap()
+
+    override suspend fun load(clips: Map<Sfx, ByteArray>) {
+        this.clips = withContext(Dispatchers.IO) {
+            clips.mapNotNull { (sfx, bytes) ->
+                runCatching {
+                    val clip = AudioSystem.getClip()
+                    clip.open(AudioSystem.getAudioInputStream(ByteArrayInputStream(bytes)))
+                    sfx to clip
+                }.getOrNull()
+            }.toMap()
+        }
+    }
+
+    override fun play(sfx: Sfx) {
+        val clip = clips[sfx] ?: return
+        clip.stop()
+        clip.framePosition = 0
+        clip.start()
+    }
+
+    override fun pause() = clips.values.forEach { it.stop() }
+
+    override fun resume() = Unit
+}
+
+/** Desktop has no share sheet: copy the text to the clipboard. */
+object ClipboardShare : ShareSheet {
+    override fun shareText(text: String) {
+        runCatching { Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null) }
+    }
+}
+
+fun desktopPlatformServices(): PlatformServices = PlatformServices(
+    store = PreferencesStore(),
+    clock = SystemClockJvm,
+    sound = DesktopSound(),
+    share = ClipboardShare,
+)
