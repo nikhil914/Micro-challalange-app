@@ -1,0 +1,4 @@
+<resources>
+    <!-- Palette.Night in composeApp/.../ui/design/Tokens.kt -->
+    <color name="night">#FF0F0C24</color>
+</resources>
