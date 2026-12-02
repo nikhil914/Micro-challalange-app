@@ -27,4 +27,16 @@ object IosClock : Clock {
     override fun wallMs(): Long = (NSDate().timeIntervalSince1970 * 1_000.0).toLong()
 }
 
-fun iosPlatformServices(): PlatformServices = PlatformServices(store = UserDefaultsStore(), clock = IosClock)
+/**
+ * One set of services for the app's lifetime, shared by MainViewController and the
+ * Quick Action handler (handleQuickAction in MainViewController.kt).
+ */
+val iosPlatformServices: PlatformServices by lazy {
+    PlatformServices(
+        store = UserDefaultsStore(),
+        clock = IosClock,
+        haptics = IosHaptics(),
+        sound = IosSound(),
+        share = IosShareSheet(),
+    )
+}
