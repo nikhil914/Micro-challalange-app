@@ -5,7 +5,7 @@ the two fonts listed under [Fonts](#fonts). The sound effects in
 `composeApp/src/commonMain/composeResources/files/sfx/` are synthesized by
 `tools/sfx/generate_sfx.py` and are original to this project. All game logic is
 original Kotlin, and all game art is drawn at runtime with Compose Canvas
-(`app/src/main/java/com/microchallenge/app/games/GameArt.kt`).
+(`composeApp/src/commonMain/kotlin/com/microchallenge/app/games/GameArt.kt`).
 
 Some game mechanics come from classic, public puzzle types or from open-source projects.
 Game mechanics are not covered by copyright, but we credit the sources we drew on:
@@ -26,8 +26,8 @@ Game mechanics are not covered by copyright, but we credit the sources we drew o
 
 | Font | Files | Licence | Source |
 |------|-------|---------|--------|
-| Outfit (headings, numbers) | `app/src/main/res/font/outfit_*.ttf` | [SIL Open Font License 1.1](licenses/OFL-Outfit.txt) | [Outfit project](https://github.com/Outfitio/Outfit-Fonts) via Google Fonts |
-| Inter (body text) | `app/src/main/res/font/inter_*.ttf`, subset to Latin to keep the APK small | [SIL Open Font License 1.1](licenses/OFL-Inter.txt) | [Inter project](https://github.com/rsms/inter) via Google Fonts |
+| Outfit (headings, numbers) | `composeApp/src/commonMain/composeResources/font/outfit_*.ttf` | [SIL Open Font License 1.1](licenses/OFL-Outfit.txt) | [Outfit project](https://github.com/Outfitio/Outfit-Fonts) via Google Fonts |
+| Inter (body text) | `composeApp/src/commonMain/composeResources/font/inter_*.ttf`, subset to Latin to keep the APK small | [SIL Open Font License 1.1](licenses/OFL-Inter.txt) | [Inter project](https://github.com/rsms/inter) via Google Fonts |
 
 ## Rules for adding third-party material
 - Code: only MIT, BSD, Apache-2.0 or similarly permissive licences. Keep the original
