@@ -9,7 +9,7 @@ Kotlin Multiplatform + Compose Multiplatform: one codebase for Android 8.0+ and 
 - `core/`: game logic in Kotlin Multiplatform common code (JVM + iOS targets). No platform APIs. Tests in `commonTest`.
 - `composeApp/`: the whole UI in common code: every game screen, the shell (Play, Games, Progress, Settings), design system, fonts and sounds (`composeResources/`). Platform bridges (storage, clock, haptics, sound, share) live in `androidMain`, `iosMain` and `desktopMain`.
 - `androidApp/`: Android app (`com.microchallenge.app`), a thin `MainActivity` that hosts `App()`.
-- `iosApp/`: Xcode project (SwiftUI) that hosts `composeApp` through `MainViewController()`.
+- `iosApp/`: Xcode project (UIKit app delegate and `GameHostViewController`) that hosts `composeApp` through `MainViewController()`. See `docs/IOS_RELEASE.md` for the first Mac build, the test checklist and App Store steps.
 
 Toolchain: Kotlin 2.4.21, Compose Multiplatform 1.12.2, AGP 9.5.3, Gradle 9.6.1, JDK 17+. iOS needs Xcode 16 or newer.
 
@@ -42,6 +42,8 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug 
 - `docs/ROADMAP.md`: phases and milestones.
 - `docs/CHALLENGE_CONTRACT.md`: how to add a new game.
 - `docs/CREDITS.md`: sources and licences behind the game mechanics and art.
+- `docs/IOS_RELEASE.md`: first iOS build on a Mac, device test checklist, App Store submission.
+- `docs/brand/`: app icon source (`icon.svg`) and the 512 px Play Store icon.
 - `docs/RESEARCH.md`: research notes (cognitive tasks, competitors, Android timing, App Inventor path).
 
 ## Disclaimer

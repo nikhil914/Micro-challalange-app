@@ -28,6 +28,19 @@ object IosClock : Clock {
 }
 
 /**
+ * Forwards immersive mode to the Swift host (iosApp/iosApp/GameHostViewController.swift),
+ * which hides the home indicator and defers system edge gestures while a game runs.
+ */
+object IosSystemChrome : SystemChrome {
+    /** Set by the Swift host; called on the main thread. */
+    var listener: ((Boolean) -> Unit)? = null
+
+    override fun setImmersive(on: Boolean) {
+        listener?.invoke(on)
+    }
+}
+
+/**
  * One set of services for the app's lifetime, shared by MainViewController and the
  * Quick Action handler (handleQuickAction in MainViewController.kt).
  */
@@ -38,5 +51,6 @@ val iosPlatformServices: PlatformServices by lazy {
         haptics = IosHaptics(),
         sound = IosSound(),
         share = IosShareSheet(),
+        chrome = IosSystemChrome,
     )
 }

@@ -77,3 +77,12 @@ class GatedSound(private val engine: SoundEngine, private val enabled: () -> Boo
         if (enabled()) engine.play(sfx)
     }
 }
+
+/**
+ * System UI around the app. While a game runs the app asks for immersive mode: on iOS
+ * the home indicator hides and edge swipes (home, Control Center, Notification Center)
+ * need a second swipe, so a fast swipe in a game does not leave the app.
+ */
+fun interface SystemChrome {
+    fun setImmersive(on: Boolean)
+}

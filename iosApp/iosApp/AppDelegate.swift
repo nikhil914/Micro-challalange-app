@@ -1,8 +1,11 @@
 import UIKit
 import ComposeApp
 
-/// Routes Home Screen Quick Actions (Info.plist UIApplicationShortcutItems) to the shared app.
-final class AppDelegate: NSObject, UIApplicationDelegate {
+/// App entry point (UIKit lifecycle, so the root view controller can control the home
+/// indicator and edge gestures). Also routes Home Screen Quick Actions
+/// (Info.plist UIApplicationShortcutItems) to the shared app.
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(
         _ application: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,
@@ -18,7 +21,21 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
-final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: windowScene)
+        window.rootViewController = GameHostViewController()
+        window.makeKeyAndVisible()
+        self.window = window
+    }
+
     /// Quick Action while the app is already running.
     func windowScene(
         _ windowScene: UIWindowScene,

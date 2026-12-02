@@ -5,7 +5,7 @@ import com.microchallenge.app.platform.LaunchAction
 import com.microchallenge.app.platform.iosPlatformServices
 import platform.UIKit.UIViewController
 
-/** Entry point called from SwiftUI (iosApp/iosApp/ContentView.swift). */
+/** Entry point called from Swift (iosApp/iosApp/GameHostViewController.swift). */
 @Suppress("FunctionName", "unused")
 fun MainViewController(): UIViewController = ComposeUIViewController { App(iosPlatformServices) }
 
