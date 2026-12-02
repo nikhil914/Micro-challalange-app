@@ -36,7 +36,12 @@ class IosSound : SoundEngine {
         val players = voices[sfx] ?: return
         val player = players.firstOrNull { !it.playing } ?: players.first()
         player.currentTime = 0.0
-        player.play()
+        if (!player.play()) {
+            // A phone call, Siri or another app's audio can end our session without the
+            // app going to the background. Reactivate it and try once more.
+            AVAudioSession.sharedInstance().setActive(true, error = null)
+            player.play()
+        }
     }
 
     override fun pause() {

@@ -1,3 +1,11 @@
 <resources>
-    <style name="Theme.MicroMind" parent="android:Theme.Material.NoActionBar" />
+    <!--
+      Window colours match Palette.Night, so there is no light flash between the
+      launch screen and the first Compose frame. enableEdgeToEdge() in MainActivity
+      makes the system bars transparent over it.
+    -->
+    <style name="Theme.MicroMind" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorBackground">@color/night</item>
+    </style>
 </resources>

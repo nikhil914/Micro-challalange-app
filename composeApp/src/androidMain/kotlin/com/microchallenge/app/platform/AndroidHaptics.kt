@@ -2,11 +2,16 @@ package com.microchallenge.app.platform
 
 import android.content.Context
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
-/** Haptics on the system Vibrator. Uses predefined effects on API 29+, tuned one-shots before. */
+/**
+ * Haptics on the system Vibrator. Uses predefined effects on API 29+, tuned one-shots before.
+ * On API 33+ effects are tagged as touch feedback, so the system "Touch feedback" switch and
+ * haptic intensity settings apply, as they do for View.performHapticFeedback.
+ */
 class AndroidHaptics(context: Context) : HapticEngine {
     private val vibrator: Vibrator? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -18,7 +23,12 @@ class AndroidHaptics(context: Context) : HapticEngine {
 
     override fun perform(haptic: Haptic) {
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
-        v.vibrate(effectFor(haptic))
+        val effect = effectFor(haptic)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+        } else {
+            v.vibrate(effect)
+        }
     }
 
     private fun effectFor(haptic: Haptic): VibrationEffect {
