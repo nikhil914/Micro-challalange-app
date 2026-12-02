@@ -21,7 +21,7 @@ Tests: `core/src/commonTest/kotlin/com/microchallenge/core/games/XSessionTest.kt
 
 No JVM-only APIs in core: no `java.*`, `Math.*`, `System.*` or `String.format`. Use `kotlin.math`, and `roundHalfUp` / `formatFixed` from `core/text/Numbers.kt`.
 
-UI (Android, Jetpack Compose Material3, `app/src/main/java/com/microchallenge/app/games/XScreen.kt`):
+UI (Compose Multiplatform, common code for Android and iOS, `composeApp/src/commonMain/kotlin/com/microchallenge/app/games/XScreen.kt`):
 ```kotlin
 @Composable
 fun XScreen(session: XSession, elapsedMs: Long, onInput: () -> Unit)
@@ -32,10 +32,11 @@ fun XScreen(session: XSession, elapsedMs: Long, onInput: () -> Unit)
 - Colors: use `MaterialTheme.colorScheme` plus `com.microchallenge.app.ui.GameColors` (red, green, blue, yellow, purple, orange — each has `.color` and `.label`).
 - Use `Modifier.pointerInput { detectTapGestures(onPress = ...) }` for reaction-critical taps (fires on touch down, not release).
 - Background: the host draws a dark indigo glow behind the game, so a game does not need to paint its own background.
+- Common code only: no `java.*`, `android.*`, `Math.*`, `System.*` or `String.format`. Use `kotlin.math`, `formatFixed` and `toRadians` (`ui/design/GameVisuals.kt`). Haptics go through `LocalHapticFeedback` (routed to native haptics and the vibration setting); sounds through `LocalSound`.
 
-Menu art and shared feedback (`app/src/main/java/com/microchallenge/app/ui/design/`):
+Menu art and shared feedback (`composeApp/src/commonMain/kotlin/com/microchallenge/app/ui/design/`):
 - A new game appears on the Play and Games tabs automatically, using its skill's gradient and a default glyph.
   To give it its own tile, add one line to `GameVisuals.glyphs` (a `GameArt` icon or a short text label).
 - Optional: call `LocalGameFeedback.current.correct()`, `.wrong()` or `.combo(n)` from the game screen to get the
-  shared edge flash, combo badge and haptic. Games that already do their own feedback can skip it.
+  shared edge flash, combo badge, haptic and sound. Games that already do their own feedback can skip it.
 - Reuse the tokens in `Tokens.kt` (`Palette`, `Skill.style()`, `Shapes`) instead of hard-coding new menu colors.

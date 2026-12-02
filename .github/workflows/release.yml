@@ -68,13 +68,13 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew :core:jvmTest :app:assembleRelease :app:bundleRelease --stacktrace
+        run: ./gradlew :core:jvmTest :androidApp:assembleRelease :androidApp:bundleRelease --stacktrace
 
       - name: Collect outputs
         run: |
           mkdir dist
-          cp app/build/outputs/apk/release/*.apk "dist/MicroMind-${VERSION_NAME}.apk"
-          cp app/build/outputs/bundle/release/*.aab "dist/MicroMind-${VERSION_NAME}.aab"
+          cp androidApp/build/outputs/apk/release/*.apk "dist/MicroMind-${VERSION_NAME}.apk"
+          cp androidApp/build/outputs/bundle/release/*.aab "dist/MicroMind-${VERSION_NAME}.aab"
           ls -la dist
 
       - uses: actions/upload-artifact@v4

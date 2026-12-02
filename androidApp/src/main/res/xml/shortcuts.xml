@@ -7,7 +7,7 @@
         android:shortcutShortLabel="@string/shortcut_daily">
         <intent
             android:action="com.microchallenge.app.daily"
-            android:targetPackage="com.microchallenge.app.kmp"
+            android:targetPackage="com.microchallenge.app"
             android:targetClass="com.microchallenge.app.android.MainActivity" />
     </shortcut>
     <shortcut
@@ -17,7 +17,7 @@
         android:shortcutShortLabel="@string/shortcut_stats">
         <intent
             android:action="com.microchallenge.app.stats"
-            android:targetPackage="com.microchallenge.app.kmp"
+            android:targetPackage="com.microchallenge.app"
             android:targetClass="com.microchallenge.app.android.MainActivity" />
     </shortcut>
 </shortcuts>

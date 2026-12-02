@@ -39,8 +39,6 @@ val hasSdk = file("local.properties").exists() ||
 if (hasSdk && providers.gradleProperty("coreOnly").orNull != "true") {
     // Shared Compose Multiplatform UI (Android, iOS, desktop).
     include(":composeApp")
-    // Android launcher for composeApp.
+    // Android app (thin launcher for composeApp).
     include(":androidApp")
-    // Current Android-only app. Stays the shipping app until Phase 4 moves its UI into composeApp.
-    include(":app")
 }
