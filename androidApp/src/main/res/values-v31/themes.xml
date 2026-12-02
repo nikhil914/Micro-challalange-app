@@ -1,0 +1,8 @@
+<resources>
+    <!-- Android 12+ system splash screen: same dark background as the app. -->
+    <style name="Theme.MicroMind" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorBackground">@color/night</item>
+        <item name="android:windowSplashScreenBackground">@color/night</item>
+    </style>
+</resources>
