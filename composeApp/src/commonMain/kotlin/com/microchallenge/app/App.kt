@@ -24,6 +24,7 @@ import com.microchallenge.app.resources.Res
 import com.microchallenge.app.ui.AppRoot
 import com.microchallenge.app.ui.MicroMindTheme
 import com.microchallenge.core.engine.FakeClock
+import com.microchallenge.core.shell.Screen
 import com.microchallenge.core.store.InMemoryStore
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -59,6 +60,10 @@ fun App(services: PlatformServices) {
             services.sound.pause()
         }
     }
+
+    // Immersive system UI only while a game is running.
+    val playing = state.screen is Screen.Playing
+    LaunchedEffect(services, playing) { services.chrome.setImmersive(playing) }
 
     // App shortcuts (Android) and Home Screen Quick Actions (iOS).
     val pendingAction by services.launchActions.pending.collectAsStateWithLifecycle()
