@@ -36,7 +36,7 @@ class SlideShiftSessionTest {
     }
 
     @Test
-    fun `boards are scrambled, mixed and solvable within par`() {
+    fun `boards are scrambled - mixed and solvable within par`() {
         for (d in 1..10) for (seed in 0 until 40) {
             val s = session(d = d, seed = seed)
             repeat(3) {
@@ -99,7 +99,7 @@ class SlideShiftSessionTest {
     }
 
     @Test
-    fun `no input gives zero, flood clamps, boards deterministic`() {
+    fun `no input gives zero - flood clamps - boards deterministic`() {
         for (d in 1..10) {
             val clock = FakeClock(0)
             val s = session(d = d, clock = clock)
