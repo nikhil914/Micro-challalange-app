@@ -18,9 +18,8 @@ class EncouragementTest {
 
     @Test fun usesEveryLineBeforeRepeatingAny() {
         val random = Random(11)
-        // Finish whatever round earlier calls left open, then check one full round.
+        Encouragement.restart()
         val n = Encouragement.lines.size
-        repeat(n * 2) { Encouragement.next(random) }
         val round = List(n) { Encouragement.next(random) }
         assertEquals(n, round.toSet().size)
     }

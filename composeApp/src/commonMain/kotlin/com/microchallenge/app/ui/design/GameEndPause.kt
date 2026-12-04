@@ -88,6 +88,12 @@ object Encouragement {
         }
         return bag.removeFirst().also { last = it }
     }
+
+    /** Starts a fresh round; for tests. */
+    internal fun restart() {
+        bag.clear()
+        last = null
+    }
 }
 
 /**
