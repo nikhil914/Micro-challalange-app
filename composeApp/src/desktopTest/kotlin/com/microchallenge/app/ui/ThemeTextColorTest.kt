@@ -36,8 +36,8 @@ class ThemeTextColorTest {
         val texts = listOf(Palette.Text, Palette.TextDim, Palette.TextFaint)
         val surfaces = listOf(Palette.Night, Palette.Surface1, Palette.Surface2, Palette.Surface3)
         for (t in texts) for (s in surfaces) {
-            // WCAG AA for large text and UI labels.
-            assertTrue(contrast(t, s) >= 3f, "text $t on $s has contrast ${contrast(t, s)}")
+            // WCAG AA for normal-size text.
+            assertTrue(contrast(t, s) >= 4.5f, "text $t on $s has contrast ${contrast(t, s)}")
         }
     }
 
