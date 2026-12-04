@@ -8,7 +8,7 @@ import com.microchallenge.core.challenges.games.PipeFlowSession.Companion.W
 import com.microchallenge.core.challenges.games.PipeFlowSession.Phase
 import com.microchallenge.core.challenges.games.PipeFlowSession.TapResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -131,14 +131,15 @@ class PipeFlowSessionTest {
     fun `good runs score well at low and high levels`() {
         val clock = FakeClock(0)
         val easy = session(d = 1, seed = 2, clock = clock)
-        repeat(3) { solve(easy); next(easy, clock) }
+        repeat(9) { solve(easy); next(easy, clock) }
         val r = easy.finish()
-        assertEquals(3, r.correct)
+        assertEquals(9, r.correct)
         assertTrue(r.score in 600..800, "score ${r.score}")
         assertEquals(ChallengeType.PIPE_FLOW, r.type)
 
-        val hard = session(d = 10, seed = 2)
-        solve(hard)
+        val hardClock = FakeClock(0)
+        val hard = session(d = 10, seed = 2, clock = hardClock)
+        repeat(3) { solve(hard); next(hard, hardClock) }
         val h = hard.finish()
         assertTrue(h.score in 750..1000, "score ${h.score}")
         assertEquals(0, h.mistakes)
@@ -163,7 +164,7 @@ class PipeFlowSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(3_000)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertTrue(s.isTimeUp)
             assertEquals(Phase.DONE, s.phase)
             val r = s.finish()
@@ -178,7 +179,7 @@ class PipeFlowSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(0)
             val s = session(d = d, seed = d, clock = clock)
-            repeat(8) { solve(s); next(s, clock) }
+            repeat(24) { solve(s); next(s, clock) }
             val r = s.finish()
             assertEquals(1000, r.score)
             assertEquals(1.0, r.performance)

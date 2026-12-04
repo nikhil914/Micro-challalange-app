@@ -70,7 +70,7 @@ object Encouragement {
         "Well played!",
         "That took focus. Nice!",
         "You're on a roll!",
-        "Ten seconds well spent.",
+        "Time well spent.",
         "Mind like a spring!",
         "Stronger than last time.",
         "Keep climbing!",

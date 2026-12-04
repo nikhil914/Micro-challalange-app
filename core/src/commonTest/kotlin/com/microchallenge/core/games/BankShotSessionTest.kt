@@ -3,7 +3,7 @@ package com.microchallenge.core.games
 import com.microchallenge.core.challenges.games.BankShotSession
 import com.microchallenge.core.challenges.games.BankShotSession.ShotResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -42,7 +42,7 @@ class BankShotSessionTest {
         val clock = FakeClock(0)
         val s = BankShotSession(1, Random(1), clock)
         assertEquals(ShotResult.IGNORED, s.shoot(0.001f, 0f))
-        clock.advance(CHALLENGE_DURATION_MS)
+        clock.advance(LONG_CHALLENGE_DURATION_MS)
         assertEquals(0, s.finish().score)
         assertEquals(ShotResult.IGNORED, s.shoot(0f, 0.3f))
     }

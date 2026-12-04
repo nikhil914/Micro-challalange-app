@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -36,6 +35,8 @@ class StarCatcherSession(
     enum class TapResult { CAUGHT, BOMB, EMPTY, IGNORED }
 
     override val type: ChallengeType = ChallengeType.STAR_CATCHER
+
+    private val roundMs: Long get() = ChallengeType.STAR_CATCHER.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -70,10 +71,10 @@ class StarCatcherSession(
 
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     /** Ms since the start of the run, for the UI's grow/shrink animation. */
-    fun elapsedMs(): Long = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun elapsedMs(): Long = elapsed().coerceIn(0L, roundMs)
 
     /** The item up in [cell] right now, or null. Tapped items disappear at once. */
     fun itemAt(cell: Int): Spawn? {
@@ -89,7 +90,7 @@ class StarCatcherSession(
 
     /** Stars that have appeared so far (caught, missed, or still up). */
     val starsShown: Int get() {
-        val t = elapsed().coerceAtMost(CHALLENGE_DURATION_MS)
+        val t = elapsed().coerceAtMost(roundMs)
         return spawns.count { !it.isBomb && it.startMs <= t }
     }
 
@@ -115,11 +116,11 @@ class StarCatcherSession(
         var t = FIRST_SPAWN_MS
         var id = 0
         var lastCell = -1
-        while (t < CHALLENGE_DURATION_MS - MIN_VISIBLE_MS) {
+        while (t < roundMs - MIN_VISIBLE_MS) {
             val free = (0 until CELLS).filter { busyUntil[it] <= t && it != lastCell }
             if (free.isNotEmpty()) {
                 val cell = free[random.nextInt(free.size)]
-                val end = (t + lifetimeMs).coerceAtMost(CHALLENGE_DURATION_MS)
+                val end = (t + lifetimeMs).coerceAtMost(roundMs)
                 // The first item is always a star, so the rule is clear before the first bomb.
                 val bomb = id > 0 && random.nextDouble() < bombChance
                 out.add(Spawn(id++, cell, t, end, bomb))
@@ -139,7 +140,7 @@ class StarCatcherSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         val shown = starsShown
         val hitRate = if (shown == 0) 0.0 else caught.toDouble() / shown
         val quality = (hitRate - BOMB_PENALTY * bombsHit).coerceAtLeast(0.0)

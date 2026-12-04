@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -44,6 +43,8 @@ class OddOneOutSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.ODD_ONE_OUT
+
+    private val roundMs: Long get() = ChallengeType.ODD_ONE_OUT.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -79,11 +80,11 @@ class OddOneOutSession(
 
     init { newRound() }
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /** Tap tile [index]. Returns true when it was the odd tile. Ignored after 10 s. */
     fun tap(index: Int): Boolean {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return false
+        if (elapsedMs() >= roundMs) return false
         if (index !in tiles.indices) return false
         val ok = index == oddIndex
         lastTapCorrect = ok

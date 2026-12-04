@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.text.formatFixed
@@ -28,6 +27,8 @@ class TrailLinkSession(
     enum class TapResult { CORRECT, COMPLETED, WRONG, IGNORED }
 
     override val type: ChallengeType = ChallengeType.TRAIL_LINK
+
+    private val roundMs: Long get() = ChallengeType.TRAIL_LINK.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -73,7 +74,7 @@ class TrailLinkSession(
 
     override val isComplete: Boolean get() = completedAt >= 0
 
-    private fun elapsed(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsed(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /** True when the label on [cell] was already linked. */
     fun isDone(cell: Int): Boolean {
@@ -82,7 +83,7 @@ class TrailLinkSession(
     }
 
     fun tap(cell: Int): TapResult {
-        if (isComplete || elapsed() >= CHALLENGE_DURATION_MS || cell !in 0 until cellCount) return TapResult.IGNORED
+        if (isComplete || elapsed() >= roundMs || cell !in 0 until cellCount) return TapResult.IGNORED
         val label = cells[cell] ?: return TapResult.IGNORED // empty cells are not mistakes
         if (isDone(cell)) return TapResult.IGNORED
         if (label != next) {
@@ -103,7 +104,7 @@ class TrailLinkSession(
         val duration = if (completedAt >= 0) completedAt else elapsed()
         val frac = progress.toDouble() / order.size
         val done = completedAt >= 0
-        val speed = if (done) ((CHALLENGE_DURATION_MS - completedAt).toDouble() / CHALLENGE_DURATION_MS) else 0.0
+        val speed = if (done) ((roundMs - completedAt).toDouble() / roundMs) else 0.0
         val raw = (650.0 * frac + (if (done) 150.0 + 200.0 * speed else 0.0) - mistakes * 40.0) *
             Scoring.difficultyBonus(difficulty)
         val accuracy = Scoring.accuracy(progress, mistakes)

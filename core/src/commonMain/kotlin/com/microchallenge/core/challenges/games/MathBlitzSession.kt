@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -57,6 +56,8 @@ class MathBlitzSession(
     }
 
     override val type: ChallengeType = ChallengeType.MATH_BLITZ
+
+    private val roundMs: Long get() = ChallengeType.MATH_BLITZ.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -100,7 +101,7 @@ class MathBlitzSession(
 
     private var ended = false
 
-    fun nowMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun nowMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     override val isComplete: Boolean get() = ended
 
@@ -123,7 +124,7 @@ class MathBlitzSession(
         val now = nowMs()
         if (ended) return
         // Spawn on schedule. Bubbles spawn at their scheduled time, so a slow frame never bunches them.
-        while (nextSpawnMs <= now && now < CHALLENGE_DURATION_MS) {
+        while (nextSpawnMs <= now && now < roundMs) {
             live += spawn(nextSpawnMs)
             nextSpawnMs += spawnEveryMs
         }
@@ -141,7 +142,7 @@ class MathBlitzSession(
     }
 
     fun tap(bubbleId: Int): TapResult {
-        if (ended || nowMs() >= CHALLENGE_DURATION_MS) return TapResult.IGNORED
+        if (ended || nowMs() >= roundMs) return TapResult.IGNORED
         update()
         val b = live.firstOrNull { it.id == bubbleId } ?: return TapResult.IGNORED
         val now = nowMs()

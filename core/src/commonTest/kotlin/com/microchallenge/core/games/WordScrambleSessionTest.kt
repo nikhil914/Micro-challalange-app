@@ -5,7 +5,7 @@ import com.microchallenge.core.challenges.games.WordScrambleSession.Phase
 import com.microchallenge.core.challenges.games.WordScrambleSession.TapResult
 import com.microchallenge.core.challenges.games.WordList
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -103,7 +103,7 @@ class WordScrambleSessionTest {
     fun noInputScoresZeroAndScoreInRange() {
         val clock = FakeClock()
         val idle = WordScrambleSession(4, Random(1), clock)
-        clock.advance(CHALLENGE_DURATION_MS)
+        clock.advance(LONG_CHALLENGE_DURATION_MS)
         assertEquals(Phase.DONE, idle.phase)
         assertEquals(0, idle.finish().score)
 

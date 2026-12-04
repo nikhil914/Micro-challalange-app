@@ -1,7 +1,10 @@
 package com.microchallenge.core.model
 
-/** Default length of every micro-challenge, in milliseconds. */
+/** Length of a quick round (speed and reflex games), in milliseconds. */
 const val CHALLENGE_DURATION_MS: Long = 10_000L
+
+/** Length of a long round (puzzle, memory and thinking games), in milliseconds. */
+const val LONG_CHALLENGE_DURATION_MS: Long = 30_000L
 
 /**
  * Outcome of one play. [score] is normalised to 0..1000 so different

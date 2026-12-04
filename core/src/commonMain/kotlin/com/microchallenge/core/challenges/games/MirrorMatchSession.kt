@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -47,6 +46,8 @@ class MirrorMatchSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.MIRROR_MATCH
+
+    private val roundMs: Long get() = ChallengeType.MIRROR_MATCH.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -80,14 +81,14 @@ class MirrorMatchSession(
 
     override val isComplete: Boolean get() = false
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /**
      * Answer the current pair: [same] = true for "rotated only", false for "mirror image".
      * Returns true when correct. Ignored (returns false) once the 10 s window is over.
      */
     fun answer(same: Boolean): Boolean {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return false
+        if (elapsedMs() >= roundMs) return false
         val ok = same == current.isSame
         if (ok) correct++ else mistakes++
         lastAnswerCorrect = ok

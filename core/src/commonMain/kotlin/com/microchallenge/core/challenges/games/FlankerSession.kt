@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -35,6 +34,8 @@ class FlankerSession(
     enum class AnswerResult { CORRECT, WRONG, IGNORED }
 
     override val type: ChallengeType = ChallengeType.FLANKER
+
+    private val roundMs: Long get() = ChallengeType.FLANKER.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -92,7 +93,7 @@ class FlankerSession(
     /** Time-boxed stream: never completes early. */
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     private fun arrow(left: Boolean): Glyph = if (left) Glyph.LEFT else Glyph.RIGHT
 
@@ -157,7 +158,7 @@ class FlankerSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         val raw = (correct * POINTS_CORRECT - mistakes * POINTS_MISTAKE) * Scoring.difficultyBonus(difficulty)
         val acc = Scoring.accuracy(correct, mistakes)
         val rate = (correct / GOOD_CORRECT).coerceAtMost(1.0)

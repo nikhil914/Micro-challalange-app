@@ -3,7 +3,7 @@ package com.microchallenge.core.games
 import com.microchallenge.core.challenges.games.WeighInSession
 import com.microchallenge.core.challenges.games.WeighInSession.Ask
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -68,14 +68,14 @@ class WeighInSessionTest {
     @Test
     fun `good runs score near the target`() {
         val s = session(d = 1, seed = 2)
-        repeat(5) { s.choose(s.answer) }
+        repeat(15) { s.choose(s.answer) }
         val r = s.finish()
         assertEquals(ChallengeType.WEIGH_IN, r.type)
         assertEquals(0.7, r.performance, 1e-9)
         assertTrue(r.score in 600..750, "score ${r.score}")
-        assertEquals("5 right · no misses", r.detail)
+        assertEquals("15 right · no misses", r.detail)
         val m = session(d = 1, seed = 2)
-        repeat(5) { m.choose(m.answer) }
+        repeat(15) { m.choose(m.answer) }
         m.choose(m.weights.first { it != m.answer })
         assertTrue(m.finish().score < r.score)
     }
@@ -85,7 +85,7 @@ class WeighInSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(0)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertFalse(s.choose(s.answer))
             val r = s.finish()
             assertEquals(0, r.score)

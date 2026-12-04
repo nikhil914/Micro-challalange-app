@@ -54,10 +54,13 @@ class RunningTotalSessionTest {
         val s = RunningTotalSession(1, Random(2), clock)
         clock.advance(s.stepMs * s.round.itemCount)
         s.answer(s.round.answerIndex)
-        clock.advance(RunningTotalSession.GAP_MS + s.stepMs * s.round.itemCount)
-        s.answer(s.round.answerIndex)
+        // 30 s round: 6 right is the same pace as 2 in 10 s.
+        repeat(5) {
+            clock.advance(RunningTotalSession.GAP_MS + s.stepMs * s.round.itemCount)
+            s.answer(s.round.answerIndex)
+        }
         val r = s.finish()
-        assertEquals(2, r.correct)
+        assertEquals(6, r.correct)
         assertEquals(1.0, r.performance)
         assertEquals(0, RunningTotalSession(1, Random(1), FakeClock()).finish().score)
     }

@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -39,6 +38,8 @@ class MathSprintSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.MATH_SPRINT
+
+    private val roundMs: Long get() = ChallengeType.MATH_SPRINT.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -62,14 +63,14 @@ class MathSprintSession(
 
     override val isComplete: Boolean get() = false
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /**
      * Submit the choice at [choiceIndex]. Returns true when correct.
      * Ignored (returns false) once the 10 s window is over or for an out-of-range index.
      */
     fun answer(choiceIndex: Int): Boolean {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return false
+        if (elapsedMs() >= roundMs) return false
         if (choiceIndex !in current.choices.indices) return false
         val ok = choiceIndex == current.answerIndex
         if (ok) correct++ else mistakes++

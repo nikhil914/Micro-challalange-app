@@ -5,8 +5,8 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
+import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 
 /** One question of a [QuizSession]: the labels of the buttons and which one is right. */
@@ -19,7 +19,7 @@ interface QuizQuestion {
 }
 
 /**
- * Shared engine for "answer as many as you can in 10 s" games: one question at a time,
+ * Shared engine for "answer as many as you can before time runs out" games: one question at a time,
  * a fixed set of buttons, a new question right after every answer.
  *
  * Subclasses only generate questions and pick the scoring constants. The first question is
@@ -38,7 +38,7 @@ abstract class QuizSession<Q : QuizQuestion>(
     /** Points per right answer before the difficulty bonus. */
     protected abstract val pointsPerCorrect: Double
 
-    /** Right answers in 10 s that count as a full-performance run. */
+    /** Right answers per 10 s that count as a full-performance run (scores are paced to 10 s, see [ChallengeType.paceFactor]). */
     protected abstract val targetCorrect: Double
 
     /** Points taken off per wrong answer before the difficulty bonus. */
@@ -74,15 +74,18 @@ abstract class QuizSession<Q : QuizQuestion>(
 
     override val isComplete: Boolean get() = false
 
-    protected fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    /** Length of this game's round (10 s or 30 s, see [ChallengeType.durationMs]). */
+    protected val roundMs: Long get() = type.durationMs
+
+    protected fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /**
      * Pick option [index] of [current]. Returns true when right (warm-up items are always "right").
-     * Ignored (returns false) after 10 s or for an index out of range.
+     * Ignored (returns false) after the round ends or for an index out of range.
      */
     fun answer(index: Int): Boolean {
         val q = current
-        if (elapsedMs() >= CHALLENGE_DURATION_MS || index !in q.options.indices) return false
+        if (elapsedMs() >= roundMs || index !in q.options.indices) return false
         val ok = index == q.answerIndex
         if (q.scored) {
             if (ok) {
@@ -105,9 +108,10 @@ abstract class QuizSession<Q : QuizQuestion>(
         if (correct + mistakes == 0) "No answers" else "$correct right · ${(accuracy * 100).toInt()}% accurate"
 
     override fun finish(): ChallengeResult {
-        val raw = (correct * pointsPerCorrect - mistakes * pointsPerMistake) * Scoring.difficultyBonus(difficulty)
+        val pace = type.paceFactor
+        val raw = (correct * pointsPerCorrect - mistakes * pointsPerMistake) * pace * Scoring.difficultyBonus(difficulty)
         val accuracy = Scoring.accuracy(correct, mistakes)
-        val performance = ((correct / targetCorrect) * accuracy * accuracy).coerceIn(0.0, 1.0)
+        val performance = ((correct * pace / targetCorrect) * accuracy * accuracy).coerceIn(0.0, 1.0)
         return ChallengeResult(
             type = type,
             score = Scoring.clampScore(raw),

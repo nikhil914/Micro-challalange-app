@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.roundToInt
@@ -43,6 +42,8 @@ class StopSignalSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.STOP_SIGNAL
+
+    private val roundMs: Long get() = ChallengeType.STOP_SIGNAL.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -76,7 +77,7 @@ class StopSignalSession(
     val meanReactionMs: Long?
         get() = if (reactionTimes.isEmpty()) null else reactionTimes.average().roundToInt().toLong()
 
-    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     override val isComplete: Boolean
         get() = trials.isEmpty() || elapsedMs() >= trials.last().responseEndMs
@@ -109,7 +110,7 @@ class StopSignalSession(
     /** Register a tap (call on touch-down). */
     fun tap(): StopTapOutcome {
         val t = elapsedMs()
-        if (t >= CHALLENGE_DURATION_MS) return record(StopTapOutcome.IGNORED, -1)
+        if (t >= roundMs) return record(StopTapOutcome.IGNORED, -1)
         val trial = trials.firstOrNull { t >= it.onsetMs && t < it.responseEndMs }
         if (trial == null || responded[trial.index]) {
             strayTaps++
@@ -163,7 +164,7 @@ class StopSignalSession(
         var t = LEAD_IN_MS
         while (true) {
             val gap = (intervalMs * (0.85 + random.nextDouble() * 0.30)).toLong()
-            if (t + gap > CHALLENGE_DURATION_MS) break
+            if (t + gap > roundMs) break
             onsets += t
             t += gap
         }
@@ -174,7 +175,7 @@ class StopSignalSession(
             (List(stops) { true } + List((n - 2 - stops).coerceAtLeast(0)) { false }).shuffled(random)
         val display = (intervalMs * DISPLAY_FRACTION).toLong()
         return onsets.mapIndexed { i, onset ->
-            val end = if (i + 1 < n) onsets[i + 1] else minOf(onset + intervalMs, CHALLENGE_DURATION_MS)
+            val end = if (i + 1 < n) onsets[i + 1] else minOf(onset + intervalMs, roundMs)
             StopTrial(
                 index = i,
                 onsetMs = onset,

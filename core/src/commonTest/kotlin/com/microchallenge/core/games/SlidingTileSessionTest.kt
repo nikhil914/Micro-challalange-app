@@ -4,7 +4,7 @@ import com.microchallenge.core.challenges.ChallengeRegistry
 import com.microchallenge.core.challenges.games.SlidingTileSession
 import com.microchallenge.core.challenges.games.SlidingTileSession.TapResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -186,15 +186,15 @@ class SlidingTileSessionTest {
     @Test
     fun `good runs land near the target at low and high levels`() {
         val easy = session(d = 1, seed = 2)
-        repeat(3) { solve(easy) }
+        repeat(9) { solve(easy) }
         val r = easy.finish()
-        assertEquals(3, r.correct)
+        assertEquals(9, r.correct)
         assertTrue(r.score in 800..1000, "score ${r.score}")
         assertEquals(ChallengeType.SLIDING_TILE, r.type)
-        assertTrue(r.detail.startsWith("3 puzzles solved"), r.detail)
+        assertTrue(r.detail.startsWith("9 puzzles solved"), r.detail)
 
         val hard = session(d = 10, seed = 2)
-        solve(hard)
+        repeat(3) { solve(hard) }
         val h = hard.finish()
         assertTrue(h.score in 600..1000, "score ${h.score}")
         assertEquals(0.7, h.performance, 1e-9)
@@ -228,7 +228,7 @@ class SlidingTileSessionTest {
             val sol = solution(s)
             for (cell in sol.dropLast(1)) s.tap(cell)
             val better = s.moves > 0 && s.distance < s.initialDistance
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertEquals(TapResult.IGNORED, s.tap(sol.last()))
             val r = s.finish()
             assertEquals(0, r.correct)
@@ -246,13 +246,13 @@ class SlidingTileSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(3_000)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertTrue(s.isTimeUp)
             val r = s.finish()
             assertEquals(0, r.score)
             assertEquals(0.0, r.performance)
             assertEquals("No moves", r.detail)
-            assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+            assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
         }
     }
 
