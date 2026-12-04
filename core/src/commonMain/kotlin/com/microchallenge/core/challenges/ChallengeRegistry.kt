@@ -41,6 +41,16 @@ import com.microchallenge.core.challenges.games.TrailLinkSession
 import com.microchallenge.core.challenges.games.ArrowSwipeSession
 import com.microchallenge.core.challenges.games.StopSignalSession
 import com.microchallenge.core.challenges.games.RightOrWrongSession
+import com.microchallenge.core.challenges.games.NumberHuntSession
+import com.microchallenge.core.challenges.games.SymbolKeySession
+import com.microchallenge.core.challenges.games.RunningTotalSession
+import com.microchallenge.core.challenges.games.LadderPathSession
+import com.microchallenge.core.challenges.games.CrowdCountSession
+import com.microchallenge.core.challenges.games.CompassTurnSession
+import com.microchallenge.core.challenges.games.TimeJumpSession
+import com.microchallenge.core.challenges.games.HideSeekSession
+import com.microchallenge.core.challenges.games.ArrowMazeSession
+import com.microchallenge.core.challenges.games.NewcomerSession
 import com.microchallenge.core.engine.Clock
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -91,6 +101,16 @@ object ChallengeRegistry {
         ChallengeType.REVERSE_RECALL to ChallengeFactory { d, r, c -> SequenceMemorySession(d, r, c, reversed = true) },
         ChallengeType.STOP_SIGNAL to ChallengeFactory { d, r, c -> StopSignalSession(d, r, c) },
         ChallengeType.RIGHT_OR_WRONG to ChallengeFactory { d, r, c -> RightOrWrongSession(d, r, c) },
+        ChallengeType.NUMBER_HUNT to ChallengeFactory { d, r, c -> NumberHuntSession(d, r, c) },
+        ChallengeType.SYMBOL_KEY to ChallengeFactory { d, r, c -> SymbolKeySession(d, r, c) },
+        ChallengeType.RUNNING_TOTAL to ChallengeFactory { d, r, c -> RunningTotalSession(d, r, c) },
+        ChallengeType.LADDER_PATH to ChallengeFactory { d, r, c -> LadderPathSession(d, r, c) },
+        ChallengeType.CROWD_COUNT to ChallengeFactory { d, r, c -> CrowdCountSession(d, r, c) },
+        ChallengeType.COMPASS_TURN to ChallengeFactory { d, r, c -> CompassTurnSession(d, r, c) },
+        ChallengeType.TIME_JUMP to ChallengeFactory { d, r, c -> TimeJumpSession(d, r, c) },
+        ChallengeType.HIDE_SEEK to ChallengeFactory { d, r, c -> HideSeekSession(d, r, c) },
+        ChallengeType.ARROW_MAZE to ChallengeFactory { d, r, c -> ArrowMazeSession(d, r, c) },
+        ChallengeType.NEWCOMER to ChallengeFactory { d, r, c -> NewcomerSession(d, r, c) },
     )
 
     fun create(type: ChallengeType, difficulty: Int, random: Random, clock: Clock): ChallengeSession =

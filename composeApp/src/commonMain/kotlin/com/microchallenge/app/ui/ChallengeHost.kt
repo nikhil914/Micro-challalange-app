@@ -61,6 +61,16 @@ import com.microchallenge.app.games.TrailLinkScreen
 import com.microchallenge.app.games.ArrowSwipeScreen
 import com.microchallenge.app.games.StopSignalScreen
 import com.microchallenge.app.games.RightOrWrongScreen
+import com.microchallenge.app.games.NumberHuntScreen
+import com.microchallenge.app.games.SymbolKeyScreen
+import com.microchallenge.app.games.RunningTotalScreen
+import com.microchallenge.app.games.LadderPathScreen
+import com.microchallenge.app.games.CrowdCountScreen
+import com.microchallenge.app.games.CompassTurnScreen
+import com.microchallenge.app.games.TimeJumpScreen
+import com.microchallenge.app.games.HideSeekScreen
+import com.microchallenge.app.games.ArrowMazeScreen
+import com.microchallenge.app.games.NewcomerScreen
 import com.microchallenge.app.games.GoNoGoScreen
 import com.microchallenge.app.games.MathSprintScreen
 import com.microchallenge.app.games.NumberMemoryScreen
@@ -111,6 +121,16 @@ import com.microchallenge.core.challenges.games.TrailLinkSession
 import com.microchallenge.core.challenges.games.ArrowSwipeSession
 import com.microchallenge.core.challenges.games.StopSignalSession
 import com.microchallenge.core.challenges.games.RightOrWrongSession
+import com.microchallenge.core.challenges.games.NumberHuntSession
+import com.microchallenge.core.challenges.games.SymbolKeySession
+import com.microchallenge.core.challenges.games.RunningTotalSession
+import com.microchallenge.core.challenges.games.LadderPathSession
+import com.microchallenge.core.challenges.games.CrowdCountSession
+import com.microchallenge.core.challenges.games.CompassTurnSession
+import com.microchallenge.core.challenges.games.TimeJumpSession
+import com.microchallenge.core.challenges.games.HideSeekSession
+import com.microchallenge.core.challenges.games.ArrowMazeSession
+import com.microchallenge.core.challenges.games.NewcomerSession
 import com.microchallenge.app.games.WordScrambleScreen
 import com.microchallenge.core.challenges.games.GlowGridSession
 import com.microchallenge.app.games.SlidingTileScreen
@@ -213,6 +233,16 @@ fun ChallengeHost(playing: Screen.Playing, onFinished: () -> Unit) {
                 is ArrowSwipeSession -> ArrowSwipeScreen(session, elapsedMs, onInput)
                 is StopSignalSession -> StopSignalScreen(session, elapsedMs, onInput)
                 is RightOrWrongSession -> RightOrWrongScreen(session, elapsedMs, onInput)
+                is NumberHuntSession -> NumberHuntScreen(session, elapsedMs, onInput)
+                is SymbolKeySession -> SymbolKeyScreen(session, elapsedMs, onInput)
+                is RunningTotalSession -> RunningTotalScreen(session, elapsedMs, onInput)
+                is LadderPathSession -> LadderPathScreen(session, elapsedMs, onInput)
+                is CrowdCountSession -> CrowdCountScreen(session, elapsedMs, onInput)
+                is CompassTurnSession -> CompassTurnScreen(session, elapsedMs, onInput)
+                is TimeJumpSession -> TimeJumpScreen(session, elapsedMs, onInput)
+                is HideSeekSession -> HideSeekScreen(session, elapsedMs, onInput)
+                is ArrowMazeSession -> ArrowMazeScreen(session, elapsedMs, onInput)
+                is NewcomerSession -> NewcomerScreen(session, elapsedMs, onInput)
                 else -> Text("Unknown challenge")
             }
         }
