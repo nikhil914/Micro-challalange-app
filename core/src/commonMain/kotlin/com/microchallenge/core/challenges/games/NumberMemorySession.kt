@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.roundToInt
@@ -33,6 +32,8 @@ class NumberMemorySession(
     enum class Phase { SHOW, INPUT, DONE }
 
     override val type: ChallengeType = if (reversed) ChallengeType.BACKWARD_DIGITS else ChallengeType.NUMBER_MEMORY
+
+    private val roundMs: Long get() = type.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -79,7 +80,7 @@ class NumberMemorySession(
         get() {
             val t = elapsed()
             return when {
-                submitted || t >= CHALLENGE_DURATION_MS -> Phase.DONE
+                submitted || t >= roundMs -> Phase.DONE
                 t < showEndsAt() -> Phase.SHOW
                 else -> Phase.INPUT
             }
@@ -131,7 +132,7 @@ class NumberMemorySession(
     override fun finish(): ChallengeResult {
         if (!submitted) evaluate() // time ran out: score whatever was typed
         submitted = true
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         val frac = correctDigits.toDouble() / length
         val perfect = correctDigits == length
         val raw = (650.0 * frac + if (perfect) 150.0 else 0.0) * Scoring.difficultyBonus(difficulty)

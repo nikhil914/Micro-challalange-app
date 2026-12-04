@@ -204,7 +204,7 @@ private fun GoalAndQuickPlay(state: HomeState, onQuickPlay: () -> Unit, modifier
             }
         }
         Spacer(Modifier.height(14.dp))
-        ChunkyButton("Quick play · 10s", onQuickPlay, Modifier.fillMaxWidth(), face = Palette.Accent,
+        ChunkyButton("Quick play", onQuickPlay, Modifier.fillMaxWidth(), face = Palette.Accent,
             edge = Color(0xFF0E8AA0), textColor = Color(0xFF00262D))
     }
 }

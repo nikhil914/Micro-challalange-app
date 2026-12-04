@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -36,6 +35,8 @@ class NeonDashSession(
     }
 
     override val type: ChallengeType = ChallengeType.NEON_DASH
+
+    private val roundMs: Long get() = ChallengeType.NEON_DASH.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -75,7 +76,7 @@ class NeonDashSession(
     private var ended = false
 
     /** Session-relative time, capped at the challenge length. */
-    fun nowMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun nowMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     private fun generateCourse(): List<Item> {
         val list = mutableListOf<Item>()
@@ -85,8 +86,8 @@ class NeonDashSession(
         val baseGap = (950L - difficulty * 40L).coerceAtLeast(480L)
         val doubleChance = 0.2 + difficulty * 0.04
         var lastBlocked = emptySet<Int>()
-        while (t < CHALLENGE_DURATION_MS) {
-            val ramp = t.toDouble() / CHALLENGE_DURATION_MS
+        while (t < roundMs) {
+            val ramp = t.toDouble() / roundMs
             val travel = (baseTravel * (1.0 - 0.3 * ramp)).toLong()
             val blockCount = if (random.nextDouble() < doubleChance) 2 else 1
             var blocked = (0 until LANES).shuffled(random).take(blockCount).toSet()
@@ -101,7 +102,7 @@ class NeonDashSession(
             t += (baseGap * (1.0 - 0.25 * ramp)).toLong() + random.nextLong(0L, 160L)
         }
         // Only items that can reach the player before time runs out.
-        return list.filter { it.arriveMs <= CHALLENGE_DURATION_MS }
+        return list.filter { it.arriveMs <= roundMs }
     }
 
     /** Resolves every item that has reached the player line by now. */
@@ -143,14 +144,14 @@ class NeonDashSession(
 
     /** Current scroll speed relative to the start of an easy run, for parallax. */
     fun speedFactor(now: Long = nowMs()): Float {
-        val ramp = now.toFloat() / CHALLENGE_DURATION_MS
+        val ramp = now.toFloat() / roundMs
         return (1f + difficulty * 0.06f) * (1f + 0.4f * ramp)
     }
 
     /** Moves one lane left (-1) or right (+1). Returns true if the player moved. */
     fun move(direction: Int): Boolean {
         step()
-        if (isComplete || nowMs() >= CHALLENGE_DURATION_MS) return false
+        if (isComplete || nowMs() >= roundMs) return false
         val target = (lane + direction.coerceIn(-1, 1)).coerceIn(0, LANES - 1)
         if (target == lane) return false
         lane = target
@@ -170,7 +171,7 @@ class NeonDashSession(
         val dodgeRate = if (barriersFaced == 0) 0.0 else dodged.toDouble() / barriersFaced
         val orbsSeen = items.count { it.kind == Kind.ORB && outcomes[it.id] != Outcome.PENDING }
         val orbRate = if (orbsSeen == 0) 0.0 else orbs.toDouble() / orbsSeen
-        val survival = duration.toDouble() / CHALLENGE_DURATION_MS
+        val survival = duration.toDouble() / roundMs
         val performance = (0.55 * dodgeRate + 0.2 * orbRate + 0.25 * survival).coerceIn(0.0, 1.0)
         val detail = when {
             barriersFaced == 0 -> "No barriers reached"

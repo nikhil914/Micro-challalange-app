@@ -4,7 +4,7 @@ import com.microchallenge.core.challenges.games.GlowGridSession
 import com.microchallenge.core.challenges.games.GlowGridSession.Phase
 import com.microchallenge.core.challenges.games.GlowGridSession.TapResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -64,7 +64,7 @@ class GlowGridSessionTest {
         val s = GlowGridSession(10, Random(9), clock)
         s.toInput(clock)
         s.round.pattern.forEach { s.tap(it) }
-        clock.advance(CHALLENGE_DURATION_MS)
+        clock.advance(LONG_CHALLENGE_DURATION_MS)
         assertEquals(Phase.DONE, s.phase)
         val r = s.finish()
         assertTrue(r.score in 1..1000)

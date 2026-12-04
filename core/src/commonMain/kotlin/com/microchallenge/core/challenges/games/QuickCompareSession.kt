@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.abs
@@ -50,6 +49,8 @@ class QuickCompareSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.QUICK_COMPARE
+
+    private val roundMs: Long get() = ChallengeType.QUICK_COMPARE.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -71,11 +72,11 @@ class QuickCompareSession(
 
     override val isComplete: Boolean get() = false
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /** Pick a side. Returns true if it held the larger value. Ignored after 10 s. */
     fun choose(left: Boolean): Boolean {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return false
+        if (elapsedMs() >= roundMs) return false
         val ok = left == current.leftIsLarger
         if (ok) correct++ else mistakes++
         lastAnswerCorrect = ok

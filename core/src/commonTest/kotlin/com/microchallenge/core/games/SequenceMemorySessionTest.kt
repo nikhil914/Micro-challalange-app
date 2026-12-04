@@ -4,7 +4,7 @@ import com.microchallenge.core.challenges.games.SequenceMemorySession
 import com.microchallenge.core.challenges.games.SequenceMemorySession.Phase
 import com.microchallenge.core.challenges.games.SequenceMemorySession.TapResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -122,12 +122,12 @@ class SequenceMemorySessionTest {
     fun `no input finish gives zero`() {
         val clock = FakeClock(2_000)
         val s = session(d = 8, clock = clock)
-        clock.advance(CHALLENGE_DURATION_MS)
+        clock.advance(LONG_CHALLENGE_DURATION_MS)
         assertEquals(Phase.DONE, s.phase)
         val r = s.finish()
         assertEquals(0, r.score)
         assertEquals(0.0, r.performance)
         assertEquals("No taps", r.detail)
-        assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+        assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
     }
 }

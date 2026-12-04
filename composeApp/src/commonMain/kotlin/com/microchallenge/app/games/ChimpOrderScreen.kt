@@ -44,7 +44,6 @@ import com.microchallenge.app.ui.GameColors
 import com.microchallenge.core.challenges.games.ChimpOrderSession
 import com.microchallenge.core.challenges.games.ChimpOrderSession.Phase
 import com.microchallenge.core.challenges.games.ChimpOrderSession.TapResult
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 
 private enum class ChimpTileLook { SHOWN, HIDDEN, CLEARED, WRONG }
 
@@ -54,7 +53,7 @@ fun ChimpOrderScreen(session: ChimpOrderSession, elapsedMs: Long, onInput: () ->
     val currentOnInput by rememberUpdatedState(onInput)
 
     // elapsedMs changes every frame, so the show/hide phase is re-sampled from the session's clock.
-    val phase = if (elapsedMs >= CHALLENGE_DURATION_MS) Phase.DONE else session.phase
+    val phase = if (elapsedMs >= session.type.durationMs) Phase.DONE else session.phase
     val count = session.count
 
     fun onTileTap(cell: Int) {

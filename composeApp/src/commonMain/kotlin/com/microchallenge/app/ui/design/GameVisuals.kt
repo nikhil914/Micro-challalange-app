@@ -160,7 +160,7 @@ fun GameCard(
             .border(1.dp, Brush.verticalGradient(listOf(style.start.copy(alpha = 0.55f), Palette.Outline)), Shapes.tile)
             .semantics(mergeDescendants = true) {
                 contentDescription = buildString {
-                    append(type.title).append(", ").append(style.label)
+                    append(type.title).append(", ").append(style.label).append(", ${type.durationSeconds} second round")
                     if (plays == 0) append(", new") else append(", best $best, ${medal.label} medal")
                 }
             },
@@ -171,6 +171,11 @@ fun GameCard(
             contentAlignment = Alignment.Center,
         ) {
             GameIcon(type, size = 60.dp)
+            Text(
+                "${type.durationSeconds}s", Modifier.align(Alignment.TopStart).padding(8.dp).clip(Shapes.pill)
+                    .background(Color.Black.copy(alpha = 0.3f)).padding(horizontal = 8.dp, vertical = 2.dp),
+                color = Palette.Text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+            )
             if (plays == 0) {
                 Text(
                     "NEW", Modifier.align(Alignment.TopEnd).padding(8.dp).clip(Shapes.pill).background(Palette.Accent)

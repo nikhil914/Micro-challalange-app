@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -34,6 +33,8 @@ class SequenceMemorySession(
     enum class TapResult { CORRECT, COMPLETED, WRONG, IGNORED }
 
     override val type: ChallengeType = if (reversed) ChallengeType.REVERSE_RECALL else ChallengeType.SEQUENCE_MEMORY
+
+    private val roundMs: Long get() = type.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -84,7 +85,7 @@ class SequenceMemorySession(
         get() {
             val t = elapsed()
             return when {
-                ended || t >= CHALLENGE_DURATION_MS -> Phase.DONE
+                ended || t >= roundMs -> Phase.DONE
                 t < playbackEndMs -> Phase.PLAYBACK
                 else -> Phase.INPUT
             }
@@ -129,7 +130,7 @@ class SequenceMemorySession(
 
     override fun finish(): ChallengeResult {
         ended = true
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         val len = sequence.size
         val frac = progress.toDouble() / len
         val perfect = progress == len

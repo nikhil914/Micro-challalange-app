@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.abs
@@ -30,6 +29,8 @@ class RhythmTapSession(
     data class Hit(val beatIndex: Int, val grade: Grade, val offsetMs: Long?, val atMs: Long)
 
     override val type: ChallengeType = ChallengeType.RHYTHM_TAP
+
+    private val roundMs: Long get() = ChallengeType.RHYTHM_TAP.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -67,7 +68,7 @@ class RhythmTapSession(
     fun count(grade: Grade): Int { sync(); return grades.count { it == grade } }
 
     /** Ms since the start, capped at the challenge length. */
-    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /** Ends once the last beat has been judged and its feedback had a moment on screen. */
     override val isComplete: Boolean
@@ -87,7 +88,7 @@ class RhythmTapSession(
 
     /** Register a tap. Returns the judgement, or null once time is up. */
     fun tap(): Hit? {
-        if (clock.monotonicMs() - startMs >= CHALLENGE_DURATION_MS) return null
+        if (clock.monotonicMs() - startMs >= roundMs) return null
         sync()
         val now = elapsedMs()
         val index = beats.indices.firstOrNull { grades[it] == null && abs(now - beats[it]) <= goodWindowMs }

@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.abs
@@ -31,6 +30,8 @@ class SlidingTileSession(
     enum class TapResult { MOVED, SOLVED, IGNORED }
 
     override val type: ChallengeType = ChallengeType.SLIDING_TILE
+
+    private val roundMs: Long get() = ChallengeType.SLIDING_TILE.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -72,7 +73,7 @@ class SlidingTileSession(
     /** Time-boxed stream of boards: never completes early. */
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     /** Tile number at [cell], 0 for the gap or an out-of-range cell. */
     fun tileAt(cell: Int): Int = if (cell in 0 until cellCount) tiles[cell] else 0
@@ -172,7 +173,7 @@ class SlidingTileSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         // Partial credit only for real progress on a board the player actually touched.
         val now = distance
         val partial = if (moves > 0 && now < initialDistance) {
@@ -180,7 +181,7 @@ class SlidingTileSession(
         } else {
             0.0
         }
-        val units = (solvedValue + partial) * par
+        val units = (solvedValue + partial) * par * type.paceFactor
         val raw = units * POINTS_PER_UNIT * Scoring.difficultyBonus(difficulty)
         val performance = (units / GOOD_UNITS).coerceIn(0.0, 1.0)
         val misplaced = (0 until cellCount).count { tiles[it] != 0 && !isHome(it) }

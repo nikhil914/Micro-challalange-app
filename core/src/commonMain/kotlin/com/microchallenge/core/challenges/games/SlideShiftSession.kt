@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -34,6 +33,8 @@ class SlideShiftSession(
     enum class MoveResult { MOVED, SOLVED, IGNORED }
 
     override val type: ChallengeType = ChallengeType.SLIDE_SHIFT
+
+    private val roundMs: Long get() = ChallengeType.SLIDE_SHIFT.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -72,7 +73,7 @@ class SlideShiftSession(
 
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     fun tileAt(cell: Int): Int = tiles.getOrElse(cell) { 0 }
 
@@ -144,8 +145,8 @@ class SlideShiftSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
-        val units = solvedValue * par
+        val duration = elapsed().coerceIn(0L, roundMs)
+        val units = solvedValue * par * type.paceFactor
         val ratio = units / GOOD_UNITS
         val performance = (ratio * GOOD_PERFORMANCE).coerceIn(0.0, 1.0)
         val raw = ratio * POINTS_AT_GOOD * Scoring.difficultyBonus(difficulty)

@@ -4,7 +4,7 @@ import com.microchallenge.core.challenges.games.ChimpOrderSession
 import com.microchallenge.core.challenges.games.ChimpOrderSession.Phase
 import com.microchallenge.core.challenges.games.ChimpOrderSession.TapResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -135,7 +135,7 @@ class ChimpOrderSessionTest {
         toInput(s, clock)
         s.tap(cellOf(s, 1))
         s.tap(cellOf(s, 2))
-        clock.mono = 2_000 + CHALLENGE_DURATION_MS
+        clock.mono = 2_000 + LONG_CHALLENGE_DURATION_MS
         assertEquals(Phase.DONE, s.phase)
         assertEquals(TapResult.IGNORED, s.tap(cellOf(s, 3)))
         val r = s.finish()
@@ -144,7 +144,7 @@ class ChimpOrderSessionTest {
         assertEquals("Board cleared · 2/5 on the next", r.detail)
         assertTrue(r.score in 800..900, "score ${r.score}")
         assertTrue(r.performance in 0.75..0.9, "perf ${r.performance}")
-        assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+        assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
     }
 
     @Test
@@ -192,13 +192,13 @@ class ChimpOrderSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(2_000)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertEquals(Phase.DONE, s.phase)
             val r = s.finish()
             assertEquals(0, r.score)
             assertEquals(0.0, r.performance)
             assertEquals("No taps", r.detail)
-            assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+            assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
         }
     }
 }

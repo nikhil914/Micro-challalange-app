@@ -3,7 +3,7 @@ package com.microchallenge.core.games
 import com.microchallenge.core.challenges.games.NumberMemorySession
 import com.microchallenge.core.challenges.games.NumberMemorySession.Phase
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -137,14 +137,14 @@ class NumberMemorySessionTest {
     fun `no input finish gives zero`() {
         val clock = FakeClock(500)
         val s = session(d = 7, clock = clock)
-        clock.advance(CHALLENGE_DURATION_MS)
+        clock.advance(LONG_CHALLENGE_DURATION_MS)
         assertEquals(Phase.DONE, s.phase)
         val r = s.finish()
         assertEquals(0, r.score)
         assertEquals(0.0, r.performance)
         assertEquals(0, r.mistakes)
         assertEquals("No answer", r.detail)
-        assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+        assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
     }
 
     @Test
@@ -153,7 +153,7 @@ class NumberMemorySessionTest {
         val s = session(d = 1, clock = clock)
         toInput(s, clock)
         s.typeDigit(s.digits[0] - '0')
-        clock.advance(CHALLENGE_DURATION_MS)
+        clock.advance(LONG_CHALLENGE_DURATION_MS)
         val r = s.finish()
         assertEquals(1, r.correct)
         assertTrue(r.score > 0)

@@ -50,7 +50,7 @@ fun App(services: PlatformServices) {
         services.sound.load(Sfx.entries.associateWith { Res.readBytes(it.path) })
     }
 
-    // Pause the 10-second window and audio when the app leaves the foreground
+    // Pause the round timer and audio when the app leaves the foreground
     // (Android onStop, iOS background), resume on return. Same code on every platform.
     LifecycleStartEffect(controller, services) {
         services.sound.resume()

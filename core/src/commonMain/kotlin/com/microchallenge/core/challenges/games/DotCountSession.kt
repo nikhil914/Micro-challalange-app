@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -42,6 +41,8 @@ class DotCountSession(
     enum class Phase { SHOW, ANSWER }
 
     override val type: ChallengeType = ChallengeType.DOT_COUNT
+
+    private val roundMs: Long get() = ChallengeType.DOT_COUNT.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -93,7 +94,7 @@ class DotCountSession(
 
     init { newRound() }
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     fun phase(): Phase = if (clock.monotonicMs() - roundStartMs < showMs) Phase.SHOW else Phase.ANSWER
 
@@ -102,7 +103,7 @@ class DotCountSession(
      * Ignored (returns false) while the dots are still showing, after 10 s, or for a bad index.
      */
     fun answer(choiceIndex: Int): Boolean {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return false
+        if (elapsedMs() >= roundMs) return false
         if (phase() != Phase.ANSWER) return false
         if (choiceIndex !in choices.indices) return false
         val ok = choiceIndex == answerIndex

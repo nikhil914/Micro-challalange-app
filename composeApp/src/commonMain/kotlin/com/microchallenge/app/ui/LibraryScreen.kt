@@ -49,7 +49,7 @@ fun LibraryScreen(
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Games", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                Text("${ChallengeType.entries.size} quick games, 10 seconds each",
+                Text("${ChallengeType.entries.size} games, 10 or 30 seconds each",
                     style = MaterialTheme.typography.bodyMedium, color = Palette.TextDim)
             }
             MedalBadge(Medal.GOLD, size = 22.dp)
