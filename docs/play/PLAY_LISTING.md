@@ -15,7 +15,7 @@ MicroMind: 10-Second Games
 **Short description** (77 of 80 characters)
 
 ```
-43 quick memory, reaction and logic games. One 10-second challenge at a time.
+53 quick memory, reaction and logic games. One 10-second challenge at a time.
 ```
 
 **Full description**
@@ -23,7 +23,7 @@ MicroMind: 10-Second Games
 ```
 Got ten seconds? MicroMind gives you one quick challenge at a time: a memory test, a reaction game or a tiny puzzle. Play one while the kettle boils, or chain a few and chase a hot streak.
 
-43 GAMES, 5 STYLES
+53 GAMES, 5 STYLES
 • Memory: Number Memory, Pattern Recall, Chimp Order, Match Back, Backward Digits and more
 • Speed: Reaction Tap, Stop the Clock, Star Catcher, Neon Dash, Rhythm Tap
 • Focus: Color Clash, Arrow Focus, Go / No-Go, Spot the Change, Twin Scenes
@@ -70,5 +70,5 @@ Screenshots must look teen or adult (13+): real gameplay, the dark neon theme, n
 ## Release notes for the first version
 
 ```
-First release: 43 ten-second games, a daily challenge, XP, ranks and streaks. Fully offline, no account and no ads.
+First release: 53 ten-second games, a daily challenge, XP, ranks and streaks. Fully offline, no account and no ads.
 ```
