@@ -28,6 +28,9 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
+      - name: Android lint (release variant)
+        run: ./gradlew :androidApp:lintRelease --stacktrace
+
       - name: Shared UI tests (desktop JVM)
         run: ./gradlew :composeApp:desktopTest --stacktrace
 
@@ -37,6 +40,14 @@ jobs:
           name: micromind-debug-apk
           path: androidApp/build/outputs/apk/debug/*.apk
           retention-days: 7
+
+      - name: Upload lint report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-report
+          path: androidApp/build/reports/lint-results-release.html
+          retention-days: 3
 
       - name: Upload test reports
         if: always()
