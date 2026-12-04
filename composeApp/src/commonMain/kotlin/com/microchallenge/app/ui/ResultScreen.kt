@@ -57,7 +57,9 @@ import com.microchallenge.core.shell.Screen
 import com.microchallenge.app.ui.design.AppFonts
 import com.microchallenge.app.ui.design.ChunkyButton
 import com.microchallenge.app.ui.design.ConfettiBurst
+import com.microchallenge.app.ui.design.Encouragement
 import com.microchallenge.app.ui.design.Flame
+import com.microchallenge.app.ui.design.GameEndPause
 import com.microchallenge.app.ui.design.GameIcon
 import com.microchallenge.app.ui.design.GradientBar
 import com.microchallenge.app.ui.design.LocalReduceMotion
@@ -77,6 +79,9 @@ import com.microchallenge.app.ui.design.style
 import com.microchallenge.core.engine.Progression
 import kotlinx.coroutines.delay
 
+/** Taps on the results are ignored for this long after they appear. */
+private const val ARM_DELAY_MS = 400L
+
 private fun verdict(score: Int) = when {
     score >= 900 -> "UNREAL"
     score >= 700 -> "Clutch"
@@ -94,6 +99,19 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
     val haptics = LocalHapticFeedback.current
     val share = LocalShareSheet.current
     val sound = LocalSound.current
+
+    // A short pause with an upbeat line comes first, so fast taps from the game can't skip the results.
+    var revealed by remember(r) { mutableStateOf(false) }
+    // Buttons start working a moment after the results show, so a tap already on its way is ignored.
+    var armed by remember(r) { mutableStateOf(false) }
+    val message = remember(r) { Encouragement.next() }
+    LaunchedEffect(r, revealed) { if (revealed) { delay(ARM_DELAY_MS); armed = true } }
+    fun guarded(action: () -> Unit): () -> Unit = { if (armed) action() }
+
+    if (!revealed) {
+        GameEndPause(res.type, message, onDone = { revealed = true })
+        return
+    }
 
     // Score counts up with a haptic tick every 100 points, then lands.
     val count = remember(r) { Animatable(if (reduce) res.score.toFloat() else 0f) }
@@ -113,7 +131,7 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                RoundIconButton("✕", "Home", onHome)
+                RoundIconButton("✕", "Home", guarded(onHome))
                 Spacer(Modifier.weight(1f))
                 if (r.isDaily) {
                     Text("DAILY DONE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
@@ -171,9 +189,9 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
                 XpPanel(r)
                 if (r.streakMilestone > 0) {
                     Spacer(Modifier.height(12.dp))
-                    StreakMilestone(r.streakMilestone) {
+                    StreakMilestone(r.streakMilestone, guarded {
                         share.shareText("I just hit a ${r.streakMilestone}-day streak in MicroMind!")
-                    }
+                    })
                 }
                 if (r.isDaily) {
                     Text("Daily challenge complete. A new one unlocks at midnight.",
@@ -182,11 +200,11 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
                 }
                 Spacer(Modifier.height(12.dp))
             }
-            ChunkyButton("Next game", onAgain, Modifier.fillMaxWidth(), height = 64.dp, fontSize = 22.sp)
+            ChunkyButton("Next game", guarded(onAgain), Modifier.fillMaxWidth(), height = 64.dp, fontSize = 22.sp)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SoftButton("Retry", onRetry, Modifier.weight(1f))
-                SoftButton("Share", {
+                SoftButton("Retry", guarded(onRetry), Modifier.weight(1f))
+                SoftButton("Share", guarded {
                     share.shareText("I scored ${res.score} in ${res.type.title} on MicroMind. Can you beat it?")
                 }, Modifier.weight(1f))
             }
