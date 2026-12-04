@@ -1,0 +1,55 @@
+---
+title: MicroMind privacy policy
+permalink: /privacy/
+---
+
+# MicroMind privacy policy
+
+Last updated: 4 December 2026
+
+MicroMind is a game of 10-second challenges for Android and iOS, made by Nikhil Ranjan ("I", "me"). This policy explains what happens to your information when you use the app.
+
+## The short version
+
+MicroMind does not collect, store on a server, sell or share any personal data. It has no account, no ads, no analytics and no tracking. It does not use the internet.
+
+## What the app stores, and where
+
+The app keeps your game progress on your own device, in the app's private storage:
+
+- scores, best scores and play counts for each game
+- your streak, XP and level
+- your settings (vibration, sound, reduce motion, start a challenge on open)
+
+This information never leaves your device through the app. I cannot see it.
+
+## Backups
+
+If you have turned on device backup (Google backup on Android, iCloud backup on iOS), your phone's operating system may include MicroMind's progress in that backup, so it comes back when you restore or move to a new phone. Google or Apple handles these backups under their own privacy policies and your account settings. MicroMind does not send anything to me.
+
+## Sharing results
+
+When you tap Share, the app opens your phone's share sheet with a short text about your result. Nothing is sent unless you choose an app and send it yourself. What happens next is up to the app you chose.
+
+## Permissions
+
+On Android, MicroMind asks only for vibration, which is used for haptic feedback. It does not ask for location, contacts, camera, microphone, photos or the internet.
+
+## Children
+
+MicroMind is meant for people aged 13 and over. It does not knowingly collect information from anyone, including children, because it collects no personal data at all.
+
+## Deleting your data
+
+- In the app: the Progress tab, then the Settings (gear) button, then **Reset all progress**. This deletes all scores, streaks and levels on the device.
+- Uninstalling the app also deletes everything it stored on the device.
+
+There is nothing to delete on my side, because I hold no data about you.
+
+## Changes to this policy
+
+If the app changes in a way that affects your privacy, I will update this page and the date at the top before that version is released.
+
+## Contact
+
+Questions about this policy: nikhilranjan914@gmail.com
