@@ -1,0 +1,8 @@
+# GitHub Pages (source: main branch, /docs folder). Only the privacy policy is published.
+title: MicroMind
+exclude:
+  - "*.md"
+  - brand
+  - licenses
+include:
+  - privacy.md

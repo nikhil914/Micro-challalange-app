@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +50,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
 ) {
     var confirm by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(rememberScrollState())) {
         Row(Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundIconButton("‹", "Back", onBack)
@@ -68,6 +70,8 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(20.dp))
         SoftButton("Reset all progress", { confirm = true }, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
+        SoftButton("Privacy policy", { uriHandler.openUri(PRIVACY_POLICY_URL) }, Modifier.fillMaxWidth())
         Spacer(Modifier.height(20.dp))
         Text("All scores stay on this device. No account, no ads, no tracking.",
             style = MaterialTheme.typography.bodySmall, color = Palette.TextFaint)
@@ -83,6 +87,9 @@ fun SettingsScreen(
         )
     }
 }
+
+/** Public privacy policy page (GitHub Pages, from docs/privacy.md). Also entered in Play Console and App Store Connect. */
+const val PRIVACY_POLICY_URL = "https://nikhil914.github.io/Micro-challalange-app/privacy/"
 
 @Composable
 private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
