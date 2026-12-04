@@ -21,8 +21,8 @@ object Palette {
     val Highlight = Color(0x14FFFFFF)
 
     val Text = Color(0xFFF4F2FF)
-    val TextDim = Color(0xFFBDB8DE)
-    val TextFaint = Color(0xFF8A84B5)
+    val TextDim = Color(0xFFCFCBEB)
+    val TextFaint = Color(0xFFA29DCB)
 
     val Primary = Color(0xFF7C5CFF)
     val PrimaryEdge = Color(0xFF4E33C9)
