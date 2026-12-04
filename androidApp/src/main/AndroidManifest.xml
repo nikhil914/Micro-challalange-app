@@ -14,11 +14,18 @@
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.MicroMind">
+        <!--
+          Portrait on phones. Android 16 ignores the lock on screens 600dp and wider, so the
+          shared UI keeps a phone-width column there (AppRoot). configChanges lets Compose
+          handle rotation, resizing, theme and font changes in place, so a game in progress
+          is never restarted.
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
