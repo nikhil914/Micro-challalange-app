@@ -77,11 +77,11 @@ class WordScrambleSession(
         var shuffled = chars.shuffled(random)
         // Never show a scramble that already spells a valid answer.
         var tries = 0
-        while (WordList.isAnagramOf(String(shuffled.toCharArray()), word) && tries < 20) {
+        while (WordList.isAnagramOf(shuffled.toCharArray().concatToString(), word) && tries < 20) {
             shuffled = chars.shuffled(random)
             tries++
         }
-        if (WordList.isAnagramOf(String(shuffled.toCharArray()), word)) {
+        if (WordList.isAnagramOf(shuffled.toCharArray().concatToString(), word)) {
             shuffled = chars.drop(1) + chars.first()
         }
         return Round(number, word, shuffled)
@@ -116,7 +116,7 @@ class WordScrambleSession(
     }
 
     /** The word currently spelled in the slots. */
-    fun spelled(): String = String(_picked.map { round.letters[it] }.toCharArray())
+    fun spelled(): String = _picked.map { round.letters[it] }.toCharArray().concatToString()
 
     override val isComplete: Boolean get() = ended
 
@@ -210,7 +210,7 @@ object WordList {
     private val keys: Set<String> = words.mapTo(mutableSetOf()) { key(it) }
     private val wordSet: Set<String> = words.toSet()
 
-    private fun key(w: String): String = String(w.toCharArray().also { it.sort() })
+    private fun key(w: String): String = w.toCharArray().also { it.sort() }.concatToString()
 
     fun ofLength(n: Int): List<String> = byLength[n] ?: byLength.getValue(5)
 

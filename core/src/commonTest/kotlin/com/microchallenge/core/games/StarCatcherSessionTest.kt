@@ -65,7 +65,7 @@ class StarCatcherSessionTest {
     }
 
     @Test
-    fun `tapping a star catches it once, empty portal does nothing`() {
+    fun `tapping a star catches it once - empty portal does nothing`() {
         val clock = FakeClock(0)
         val s = session(d = 3, seed = 2, clock = clock)
         val first = s.spawns.first()
@@ -96,7 +96,7 @@ class StarCatcherSessionTest {
     }
 
     @Test
-    fun `catching every star is a top run, most stars is a good run`() {
+    fun `catching every star is a top run - most stars is a good run`() {
         for (d in listOf(1, 5, 10)) {
             val c = FakeClock(0)
             val s = session(d = d, seed = 4, clock = c)

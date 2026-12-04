@@ -81,7 +81,7 @@ class WeighInSessionTest {
     }
 
     @Test
-    fun `no input gives zero, flood clamps, rounds deterministic`() {
+    fun `no input gives zero - flood clamps - rounds deterministic`() {
         for (d in 1..10) {
             val clock = FakeClock(0)
             val s = session(d = d, clock = clock)

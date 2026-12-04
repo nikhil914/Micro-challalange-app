@@ -48,7 +48,7 @@ class NeonDashSessionTest {
     fun perfectPilotDodgesEverything() {
         val clock = FakeClock()
         val s = NeonDashSession(4, Random(11), clock)
-        val waves = s.items.filter { it.kind == Kind.BARRIER }.groupBy { it.arriveMs }.toSortedMap()
+        val waves = s.items.filter { it.kind == Kind.BARRIER }.groupBy { it.arriveMs }.toList().sortedBy { it.first }
         for ((arrive, wave) in waves) {
             val blocked = wave.map { it.lane }.toSet()
             val safe = (0 until NeonDashSession.LANES).first { it !in blocked }

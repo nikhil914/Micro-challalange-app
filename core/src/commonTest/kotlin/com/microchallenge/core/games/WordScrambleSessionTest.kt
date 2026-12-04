@@ -39,7 +39,7 @@ class WordScrambleSessionTest {
     fun scrambleIsNeverAlreadySolved() {
         for (seed in 0 until 200) {
             val s = WordScrambleSession(seed % 10 + 1, Random(seed), FakeClock())
-            val shown = String(s.round.letters.toCharArray())
+            val shown = s.round.letters.toCharArray().concatToString()
             assertFalse(WordList.isAnagramOf(shown, s.round.target), "seed $seed shows $shown")
             assertEquals(s.round.target.toList().sorted(), s.round.letters.sorted())
         }
