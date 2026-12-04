@@ -1,5 +1,6 @@
 package com.microchallenge.app.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -77,7 +78,11 @@ fun MicroMindTheme(reduceMotion: Boolean = false, content: @Composable () -> Uni
     val fonts = rememberAppFontFamilies()
     val typography = remember(fonts) { arcadeType(fonts) }
     MaterialTheme(colorScheme = Arcade, typography = typography) {
+        // Text with no colour of its own takes LocalContentColor, which is black unless a
+        // Surface sets it. No screen sits in a Surface, so set the light text colour here:
+        // every Text on the dark theme (instructions, prompts, labels) stays readable.
         CompositionLocalProvider(
+            LocalContentColor provides Palette.Text,
             LocalReduceMotion provides reduceMotion,
             LocalAppFonts provides fonts,
             content = content,
