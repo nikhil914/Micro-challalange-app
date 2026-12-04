@@ -41,7 +41,7 @@ MicroMind is meant for people aged 13 and over. It does not knowingly collect in
 
 ## Deleting your data
 
-- In the app: Stats, then Settings, then **Reset all progress**. This deletes all scores, streaks and levels on the device.
+- In the app: the Progress tab, then the Settings (gear) button, then **Reset all progress**. This deletes all scores, streaks and levels on the device.
 - Uninstalling the app also deletes everything it stored on the device.
 
 There is nothing to delete on my side, because I hold no data about you.
