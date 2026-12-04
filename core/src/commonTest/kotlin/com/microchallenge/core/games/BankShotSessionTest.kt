@@ -14,7 +14,7 @@ import kotlin.test.Test
 class BankShotSessionTest {
 
     @Test
-    fun `deals a course with ball, hole and blocks`() {
+    fun `deals a course with ball - hole and blocks`() {
         val s = BankShotSession(1, Random(3), FakeClock(0))
         assertEquals(ChallengeType.BANK_SHOT, s.type)
         assertEquals(1, s.blocks.size)
@@ -24,7 +24,7 @@ class BankShotSessionTest {
     }
 
     @Test
-    fun `shot rolls, stays in bounds and stops`() {
+    fun `shot rolls - stays in bounds and stops`() {
         val clock = FakeClock(0)
         val s = BankShotSession(1, Random(5), clock)
         assertEquals(ShotResult.SHOT, s.shoot(0.1f, 0.3f))

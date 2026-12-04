@@ -25,6 +25,12 @@ jobs:
       - name: Core unit tests
         run: ./gradlew :core:jvmTest --stacktrace
 
+      # iOS compile checks that run on Linux: core (main + tests) as iOS klibs, and the
+      # shared UI's common code, which rejects JVM-only APIs such as String(CharArray).
+      # Linking and iosMain interop still need a Mac.
+      - name: iOS compile checks (Linux)
+        run: ./gradlew :core:compileTestKotlinIosSimulatorArm64 :composeApp:compileCommonMainKotlinMetadata --stacktrace
+
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
