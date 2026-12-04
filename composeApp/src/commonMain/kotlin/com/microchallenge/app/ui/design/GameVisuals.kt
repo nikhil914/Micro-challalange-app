@@ -92,6 +92,16 @@ object GameVisuals {
         label("REVERSE_RECALL", "<<")
         label("STOP_SIGNAL", "STOP")
         label("RIGHT_OR_WRONG", "=?")
+        label("NUMBER_HUNT", "?7")
+        label("SYMBOL_KEY", "*=1")
+        label("RUNNING_TOTAL", "+3-1")
+        label("LADDER_PATH", "|-|")
+        label("CROWD_COUNT", "::")
+        label("COMPASS_TURN", "N")
+        label("TIME_JUMP", "+15")
+        art("HIDE_SEEK", GameArt.ICON_MOON)
+        label("ARROW_MAZE", ">v")
+        art("NEWCOMER", GameArt.ICON_LEAF)
     }
 
     fun glyph(type: ChallengeType): GameGlyph = glyphs[type] ?: GameGlyph.Art(GameArt.ICON_STAR)
