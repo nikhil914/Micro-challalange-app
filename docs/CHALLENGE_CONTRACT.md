@@ -1,11 +1,11 @@
 # Challenge contract (read before adding a game)
 
 Core (Kotlin Multiplatform, common code only, `core/src/commonMain/kotlin/com/microchallenge/core/`):
-- `model/ChallengeType.kt` — enum of all games.
-- `challenges/ChallengeSession.kt` — `ChallengeSession` interface, `Scoring` helpers, difficulty 1..10.
-- `challenges/ChallengeRegistry.kt` — maps type to constructor `XSession(difficulty: Int, random: Random, clock: Clock)`.
-- `engine/Clock.kt` — `Clock` (monotonicMs, wallMs), `FakeClock` for tests.
-- `model/ChallengeResult.kt` — score 0..1000, performance 0..1, `CHALLENGE_DURATION_MS = 10_000`.
+- `model/ChallengeType.kt`: enum of all games.
+- `challenges/ChallengeSession.kt`: `ChallengeSession` interface, `Scoring` helpers, difficulty 1..10.
+- `challenges/ChallengeRegistry.kt`: maps type to constructor `XSession(difficulty: Int, random: Random, clock: Clock)`.
+- `engine/Clock.kt`: `Clock` (monotonicMs, wallMs), `FakeClock` for tests.
+- `model/ChallengeResult.kt`: score 0..1000, performance 0..1, `CHALLENGE_DURATION_MS = 10_000`.
 
 Each game session:
 - Lives in package `com.microchallenge.core.challenges.games`, file `XSession.kt`.
@@ -29,7 +29,7 @@ fun XScreen(session: XSession, elapsedMs: Long, onInput: () -> Unit)
 - `elapsedMs` updates every frame; read it so the screen recomposes. Call `onInput()` after every mutation of the session.
 - Fill available space (`Modifier.fillMaxSize()`); host draws the title + timer bar above.
 - Large touch targets (>=64dp), never rely on color alone (add shape/label), content descriptions for TalkBack.
-- Colors: use `MaterialTheme.colorScheme` plus `com.microchallenge.app.ui.GameColors` (red, green, blue, yellow, purple, orange — each has `.color` and `.label`).
+- Colors: use `MaterialTheme.colorScheme` plus `com.microchallenge.app.ui.GameColors` (red, green, blue, yellow, purple, orange; each has `.color` and `.label`).
 - Use `Modifier.pointerInput { detectTapGestures(onPress = ...) }` for reaction-critical taps (fires on touch down, not release).
 - Background: the host draws a dark indigo glow behind the game, so a game does not need to paint its own background.
 - Common code only: no `java.*`, `android.*`, `Math.*`, `System.*` or `String.format`. Use `kotlin.math`, `formatFixed` and `toRadians` (`ui/design/GameVisuals.kt`). Haptics go through `LocalHapticFeedback` (routed to native haptics and the vibration setting); sounds through `LocalSound`.

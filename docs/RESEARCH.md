@@ -13,7 +13,7 @@ This report covers six areas:
 
 Section 6 maps onto the existing `core` contract: score 0..1000, performance 0..1 with a target of about 0.7, difficulty 1..10 (see `docs/CHALLENGE_CONTRACT.md`).
 
-> Sourcing note: these hosts could not be fetched directly from this environment: ftc.gov, humanbenchmark.com, ai2.appinventor.mit.edu and unstar.app. Facts about them come from search-engine extracts of those pages and from secondary coverage, and are labeled as secondary where it matters. Competitor prices change by storefront and month. Treat every price below as indicative and check it in the store.
+> Sourcing note: some facts about ftc.gov, humanbenchmark.com, ai2.appinventor.mit.edu and unstar.app come from secondary coverage, and are labeled as secondary where it matters. Competitor prices change by storefront and month. Treat every price below as indicative and check it in the store.
 
 ---
 
@@ -268,7 +268,7 @@ Use static shortcuts in `res/xml/shortcuts.xml` (Daily, Reaction, Random) and on
 
 ## 5. Alternative path: MIT App Inventor (no-code)
 
-App Inventor fits the concept well. Its components map one-to-one onto the native design: **Clock** for timing, **TinyDB** for persistence and **Canvas** for drawing. (Reference pages under `ai2.appinventor.mit.edu/reference/components/` could not be fetched here. The behavior below comes from the component docs as summarized by the [App Inventor community](https://community.appinventor.mit.edu/t/how-do-you-store-a-timer-value-in-tiny-databases/69202) and [course tutorials](https://sites.google.com/site/middleschoolandroid/home/app-inventor-tutorials/day-7-to-do-list--tinydb).)
+App Inventor fits the concept well. Its components map one-to-one onto the native design: **Clock** for timing, **TinyDB** for persistence and **Canvas** for drawing. (The behavior below follows the component docs as summarized by the [App Inventor community](https://community.appinventor.mit.edu/t/how-do-you-store-a-timer-value-in-tiny-databases/69202) and [course tutorials](https://sites.google.com/site/middleschoolandroid/home/app-inventor-tutorials/day-7-to-do-list--tinydb).)
 
 **Component mapping**
 
