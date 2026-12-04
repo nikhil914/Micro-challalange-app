@@ -43,6 +43,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug 
 - `docs/CHALLENGE_CONTRACT.md`: how to add a new game.
 - `docs/CREDITS.md`: sources and licences behind the game mechanics and art.
 - `docs/IOS_RELEASE.md`: first iOS build on a Mac, device test checklist, App Store submission.
+- `docs/play/`: Google Play release: readiness audit, store listing, Data safety, Console answers, release and rollout guide.
 - `docs/brand/`: app icon artwork (`icon-1024.png`) and the 512 px Play Store icon.
 - `docs/RESEARCH.md`: research notes (cognitive tasks, competitors, Android timing, App Inventor path).
 
