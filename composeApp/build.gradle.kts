@@ -55,6 +55,12 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.swing)
             }
         }
+        named("desktopTest") {
+            dependencies {
+                implementation(libs.compose.ui.test)
+                implementation(compose.desktop.currentOs)
+            }
+        }
     }
 }
 
