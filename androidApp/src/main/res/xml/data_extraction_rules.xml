@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ backup rules. Progress and settings live in the "tinydb"
+  SharedPreferences file. They are non-sensitive, so they go to cloud backup
+  and device-to-device transfer, and nothing else does.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="tinydb.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="tinydb.xml" />
+    </device-transfer>
+</data-extraction-rules>

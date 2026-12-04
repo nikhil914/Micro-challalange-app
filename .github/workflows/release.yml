@@ -1,11 +1,9 @@
 name: Release
 
+# Runs only on purpose: a v* tag or a manual run. Pushes to main are covered by android.yml.
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -68,13 +66,15 @@ jobs:
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: ./gradlew :core:jvmTest :androidApp:assembleRelease :androidApp:bundleRelease --stacktrace
+        run: ./gradlew :core:jvmTest :androidApp:lintRelease :androidApp:assembleRelease :androidApp:bundleRelease --stacktrace
 
       - name: Collect outputs
         run: |
           mkdir dist
           cp androidApp/build/outputs/apk/release/*.apk "dist/MicroMind-${VERSION_NAME}.apk"
           cp androidApp/build/outputs/bundle/release/*.aab "dist/MicroMind-${VERSION_NAME}.aab"
+          # R8 mapping: upload it to Play Console with the AAB so crash stack traces are readable.
+          cp androidApp/build/outputs/mapping/release/mapping.txt "dist/MicroMind-${VERSION_NAME}-mapping.txt"
           ls -la dist
 
       - uses: actions/upload-artifact@v4
@@ -96,5 +96,6 @@ jobs:
 
             - `MicroMind-${{ env.VERSION_NAME }}.apk`: install directly on Android 8.0+ (allow "Install unknown apps").
             - `MicroMind-${{ env.VERSION_NAME }}.aab`: bundle for Google Play upload.
+            - `MicroMind-${{ env.VERSION_NAME }}-mapping.txt`: R8 mapping for this build (upload it to Play Console with the bundle).
 
             Signed with: ${{ env.SIGNED_WITH }}.
