@@ -96,6 +96,16 @@ enum class ChallengeType(
     // endregion batch 08
 
     // region batch 09 (new games of batch 09 go between these two lines)
+    INK_FLOW("Ink Flow", Skill.LOGIC, "Draw lines so falling drops roll into the cup. Lines fade, so draw fast.", Timing.EXTENDED),
+    MARBLE_TRACK("Marble Track", Skill.LOGIC, "The marble keeps rolling. Tap track pieces ahead to turn them and steer it to the gems.", Timing.EXTENDED),
+    LANTERN_DRIFT("Lantern Drift", Skill.ATTENTION, "Swipe to blow wind and steer rising lanterns past the branches into the sky.", Timing.LONG),
+    FISH_SCHOOL("Fish School", Skill.ATTENTION, "Drag to lead your school of fish to food. Keep them away from the shark.", Timing.EXTENDED),
+    SHAPE_SHIFTER("Shape Shifter", Skill.SPEED, "Shapes fly toward your catcher. Switch it to the same shape before each one lands.", Timing.LONG),
+    LIGHTHOUSE("Lighthouse", Skill.ATTENTION, "The beam sweeps the dark sea. Tap each ship it lights before it sails away.", Timing.LONG),
+    FIREFLY_JAR("Firefly Jar", Skill.ATTENTION, "Drag your light to gather fireflies and lead them into the jar. Avoid the bats.", Timing.LONG),
+    FLIP_RUNNER("Flip Runner", Skill.SPEED, "Tap to flip gravity. Run on the floor or the ceiling to dodge gaps and spikes.", Timing.LONG),
+    SNOWBALL("Snowball", Skill.LOGIC, "Drag to steer downhill. Your snowball grows and speeds up, but big ones turn slowly.", Timing.LONG),
+    HOOP_TOSS("Hoop Toss", Skill.SPEED, "Flick the ball up in an arc and drop it through the moving hoops.", Timing.LONG),
     // endregion batch 09
 
     // region batch 10 (new games of batch 10 go between these two lines)
