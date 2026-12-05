@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.roundToInt
@@ -39,6 +38,8 @@ class ReactionTapSession(
     data class Decoy(val startMs: Long, val endMs: Long)
 
     override val type: ChallengeType = ChallengeType.REACTION_TAP
+
+    private val roundMs: Long get() = ChallengeType.REACTION_TAP.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -90,7 +91,7 @@ class ReactionTapSession(
     val phase: Phase
         get() {
             val t = elapsed()
-            if (done || t >= CHALLENGE_DURATION_MS) return Phase.DONE
+            if (done || t >= roundMs) return Phase.DONE
             return when {
                 t >= goAtMs -> Phase.GO
                 decoys.any { t >= it.startMs && t < it.endMs } -> Phase.DECOY
@@ -101,7 +102,7 @@ class ReactionTapSession(
     /** Register a tap (call on touch-down). */
     fun tap(): TapResult {
         val t = elapsed()
-        if (done || t >= CHALLENGE_DURATION_MS) return TapResult.IGNORED.also { lastTapResult = it }
+        if (done || t >= roundMs) return TapResult.IGNORED.also { lastTapResult = it }
         val reaction = t - goAtMs
         val result = if (reaction >= MIN_HUMAN_MS) {
             reactions += reaction
@@ -120,7 +121,7 @@ class ReactionTapSession(
     private fun scheduleRound(roundStart: Long) {
         val drawn = minDelayMs + random.nextLong(maxDelayMs - minDelayMs + 1)
         // Keep the green onset early enough to react before time is up.
-        val latestGo = CHALLENGE_DURATION_MS - LATE_GO_MARGIN_MS
+        val latestGo = roundMs - LATE_GO_MARGIN_MS
         val delay = drawn.coerceAtMost((latestGo - roundStart).coerceAtLeast(MIN_SQUEEZED_DELAY_MS))
         goAtMs = roundStart + delay
         decoys = buildDecoys(roundStart, delay)
@@ -145,7 +146,7 @@ class ReactionTapSession(
 
     override fun finish(): ChallengeResult {
         done = true
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         val rounds = reactions.size
         if (rounds == 0) {
             return ChallengeResult(

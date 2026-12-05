@@ -4,7 +4,7 @@ import com.microchallenge.core.challenges.games.PairUpSession
 import com.microchallenge.core.challenges.games.PairUpSession.FlipResult
 import com.microchallenge.core.challenges.games.PairUpSession.Phase
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -119,14 +119,13 @@ class PairUpSessionTest {
     fun `good runs score near the target`() {
         val clock = FakeClock(0)
         val s = session(d = 1, seed = 2, clock = clock)
-        clearBoard(s, clock)
-        clearBoard(s, clock)
+        repeat(6) { clearBoard(s, clock) }
         val r = s.finish()
         assertEquals(ChallengeType.PAIR_UP, r.type)
-        assertEquals(6, r.correct)
+        assertEquals(18, r.correct)
         assertEquals(0.7, r.performance, 1e-9)
         assertTrue(r.score in 600..750, "score ${r.score}")
-        assertEquals("6 pairs · no misses", r.detail)
+        assertEquals("18 pairs · no misses", r.detail)
     }
 
     @Test
@@ -150,14 +149,14 @@ class PairUpSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(500)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertTrue(s.isTimeUp)
             assertEquals(FlipResult.IGNORED, s.tap(0))
             val r = s.finish()
             assertEquals(0, r.score)
             assertEquals(0.0, r.performance)
             assertEquals("No pairs", r.detail)
-            assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+            assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
         }
     }
 

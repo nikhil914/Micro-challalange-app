@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -38,6 +37,8 @@ class BubbleSumSession(
     enum class PopResult { SELECTED, DESELECTED, SOLVED, BUST, IGNORED }
 
     override val type: ChallengeType = ChallengeType.BUBBLE_SUM
+
+    private val roundMs: Long get() = ChallengeType.BUBBLE_SUM.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -87,7 +88,7 @@ class BubbleSumSession(
 
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     fun isSelected(id: Int): Boolean = id in selected
 
@@ -131,8 +132,8 @@ class BubbleSumSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
-        val units = solved * parts - BUST_WEIGHT * busts
+        val duration = elapsed().coerceIn(0L, roundMs)
+        val units = (solved * parts - BUST_WEIGHT * busts) * type.paceFactor
         val ratio = (units / GOOD_UNITS).coerceAtLeast(0.0)
         val performance = (ratio * GOOD_PERFORMANCE).coerceIn(0.0, 1.0)
         val raw = ratio * POINTS_AT_GOOD * Scoring.difficultyBonus(difficulty)

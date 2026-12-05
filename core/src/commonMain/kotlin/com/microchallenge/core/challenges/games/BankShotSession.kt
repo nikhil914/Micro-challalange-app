@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.abs
@@ -43,6 +42,8 @@ class BankShotSession(
     enum class ShotResult { SHOT, IGNORED }
 
     override val type: ChallengeType = ChallengeType.BANK_SHOT
+
+    private val roundMs: Long get() = ChallengeType.BANK_SHOT.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -77,7 +78,7 @@ class BankShotSession(
     private fun elapsed(): Long = clock.monotonicMs() - startMs
 
     override val isComplete: Boolean get() = false
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     /** World time in seconds the physics has reached. */
     val timeS: Float get() { advance(); return simTimeS }
@@ -135,7 +136,7 @@ class BankShotSession(
 
     /** Runs physics up to the clock. Called from every state read. */
     fun advance() {
-        val target = min(elapsed(), CHALLENGE_DURATION_MS) / 1000f
+        val target = min(elapsed(), roundMs) / 1000f
         while (simTimeS + STEP_S <= target) {
             simTimeS += STEP_S
             step()
@@ -213,11 +214,11 @@ class BankShotSession(
 
     override fun finish(): ChallengeResult {
         advance()
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         // Partial credit for getting close to the hole on the unfinished course.
         val dist = hypot(holeX - ballX, holeY - ballY)
         val partial = if (shots > 0) PARTIAL_SHARE * max(0f, 1f - dist / 0.9f) else 0.0f
-        val units = value + partial
+        val units = (value + partial) * type.paceFactor
         val raw = units * POINTS_PER_HOLE * Scoring.difficultyBonus(difficulty)
         val detail = when {
             totalShots == 0 -> "No shots"

@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.roundToInt
@@ -50,6 +49,8 @@ class GoNoGoSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.GO_NO_GO
+
+    private val roundMs: Long get() = ChallengeType.GO_NO_GO.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -90,7 +91,7 @@ class GoNoGoSession(
     var lastOutcomeIndex: Int = -1
         private set
 
-    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /** True once the last stimulus' response window has closed. */
     override val isComplete: Boolean
@@ -118,7 +119,7 @@ class GoNoGoSession(
     /** Register a tap (call on touch-down). */
     fun tap(): GoNoGoTapOutcome {
         val t = elapsedMs()
-        if (t >= CHALLENGE_DURATION_MS) return record(GoNoGoTapOutcome.IGNORED, -1)
+        if (t >= roundMs) return record(GoNoGoTapOutcome.IGNORED, -1)
         val s = schedule.firstOrNull { t >= it.onsetMs && t < it.responseEndMs }
         if (s == null || responded[s.index]) {
             strayTaps++
@@ -173,7 +174,7 @@ class GoNoGoSession(
         var t = LEAD_IN_MS
         while (true) {
             val gap = (intervalMs * (0.85 + random.nextDouble() * 0.30)).toLong()
-            if (t + gap > CHALLENGE_DURATION_MS) break
+            if (t + gap > roundMs) break
             onsets += t
             t += gap
         }
@@ -184,7 +185,7 @@ class GoNoGoSession(
             .shuffled(random)
         val all = listOf(GoNoGoStimulus.GO) + types
         return onsets.mapIndexed { i, onset ->
-            val end = if (i + 1 < n) onsets[i + 1] else minOf(onset + intervalMs, CHALLENGE_DURATION_MS)
+            val end = if (i + 1 < n) onsets[i + 1] else minOf(onset + intervalMs, roundMs)
             ScheduledStimulus(i, all[i], onset, onset + minOf(displayMs, end - onset), end)
         }
     }

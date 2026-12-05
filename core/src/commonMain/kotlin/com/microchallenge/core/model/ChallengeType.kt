@@ -61,4 +61,31 @@ enum class ChallengeType(val title: String, val skill: Skill, val instructions: 
     HIDE_SEEK("Hide and Seek", Skill.MEMORY, "Remember where each icon sits. When they hide, tap the square of the icon named."),
     ARROW_MAZE("Arrow Maze", Skill.LOGIC, "From the start square, hop along the arrows the number of times shown. Tap where you land."),
     NEWCOMER("Newcomer", Skill.MEMORY, "Remember the cards. Each round one new card joins them: tap the newcomer."),
+    ;
+
+    /**
+     * How long one round of this game lasts. Speed and reflex games keep the quick 10 s round;
+     * games that need a moment of thought (puzzles, memory, multi-step logic and maths) get 30 s.
+     */
+    val durationMs: Long
+        get() = when (this) {
+            LIGHTS_OUT, SLIDE_SHIFT, SLIDING_TILE, PIPE_FLOW, WORD_SCRAMBLE, BANK_SHOT,
+            NUMBER_SERIES, WEIGH_IN, CLOCK_READ, LADDER_PATH, COMPASS_TURN, ARROW_MAZE,
+            TIME_JUMP, COIN_COUNT, BUBBLE_SUM, RUNNING_TOTAL,
+            NUMBER_MEMORY, BACKWARD_DIGITS, SEQUENCE_MEMORY, REVERSE_RECALL, CHIMP_ORDER,
+            PAIR_UP, GLOW_GRID, HIDE_SEEK, NEWCOMER,
+            -> LONG_CHALLENGE_DURATION_MS
+            else -> CHALLENGE_DURATION_MS
+        }
+
+    /** Whole seconds in one round, for labels like "30s". */
+    val durationSeconds: Int get() = (durationMs / 1000).toInt()
+
+    /**
+     * Share of a quick round that one second of this game is worth: 1.0 for 10 s games,
+     * 1/3 for 30 s games. Games that score "as many as you can" multiply their totals by
+     * this, so a score is always points per 10 s. That keeps 10 s and 30 s scores on the
+     * same 0..1000 scale and keeps best scores saved before round lengths changed fair.
+     */
+    val paceFactor: Double get() = CHALLENGE_DURATION_MS.toDouble() / durationMs
 }

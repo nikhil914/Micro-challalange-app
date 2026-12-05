@@ -3,7 +3,7 @@ package com.microchallenge.core.games
 import com.microchallenge.core.challenges.games.LightsOutSession
 import com.microchallenge.core.challenges.games.LightsOutSession.TapResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -113,15 +113,15 @@ class LightsOutSessionTest {
     @Test
     fun `good runs land near the target at low and high levels`() {
         val easy = session(d = 1, seed = 2)
-        repeat(4) { solve(easy) }
+        repeat(12) { solve(easy) }
         val r = easy.finish()
-        assertEquals(4, r.correct)
+        assertEquals(12, r.correct)
         assertTrue(r.score in 700..900, "score ${r.score}")
         assertEquals(0.8, r.performance, 1e-9)
         assertEquals(ChallengeType.LIGHTS_OUT, r.type)
 
         val hard = session(d = 10, seed = 2)
-        solve(hard)
+        repeat(3) { solve(hard) }
         val h = hard.finish()
         assertTrue(h.score in 800..1000, "score ${h.score}")
         assertEquals(0.7, h.performance, 1e-9)
@@ -151,7 +151,7 @@ class LightsOutSessionTest {
             // Stop one tap short, wherever that leaves fewer lights than at the start.
             for (cell in solution.dropLast(1)) s.tap(cell)
             val better = s.onCount < s.initialOnCount
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertEquals(TapResult.IGNORED, s.tap(solution.last()))
             val r = s.finish()
             assertEquals(0, r.correct)
@@ -177,13 +177,13 @@ class LightsOutSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(3_000)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertTrue(s.isTimeUp)
             val r = s.finish()
             assertEquals(0, r.score)
             assertEquals(0.0, r.performance)
             assertEquals("No taps", r.detail)
-            assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+            assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
         }
     }
 

@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -63,6 +62,8 @@ class NumberSeriesSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.NUMBER_SERIES
+
+    private val roundMs: Long get() = ChallengeType.NUMBER_SERIES.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -86,14 +87,14 @@ class NumberSeriesSession(
 
     override val isComplete: Boolean get() = false
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /**
      * Submit the choice at [choiceIndex]. Returns true when correct.
-     * Ignored (returns false) once the 10 s window is over or for an out-of-range index.
+     * Ignored (returns false) once the round is over or for an out-of-range index.
      */
     fun answer(choiceIndex: Int): Boolean {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return false
+        if (elapsedMs() >= roundMs) return false
         if (choiceIndex !in current.choices.indices) return false
         val ok = choiceIndex == current.answerIndex
         if (ok) correct++ else mistakes++
@@ -104,9 +105,10 @@ class NumberSeriesSession(
     }
 
     override fun finish(): ChallengeResult {
-        val raw = (correct * POINTS_CORRECT - mistakes * POINTS_MISTAKE) * Scoring.difficultyBonus(difficulty)
+        val pace = type.paceFactor
+        val raw = (correct * POINTS_CORRECT - mistakes * POINTS_MISTAKE) * pace * Scoring.difficultyBonus(difficulty)
         val accuracy = Scoring.accuracy(correct, mistakes)
-        val performance = ((correct / TARGET_CORRECT) * accuracy).coerceIn(0.0, 1.0)
+        val performance = ((correct * pace / TARGET_CORRECT) * accuracy).coerceIn(0.0, 1.0)
         val detail = if (correct + mistakes == 0) "No answers" else
             "$correct cracked · ${(accuracy * 100).toInt()}% accurate"
         return ChallengeResult(

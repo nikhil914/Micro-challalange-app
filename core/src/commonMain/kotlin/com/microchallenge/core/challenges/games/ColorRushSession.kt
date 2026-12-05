@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.hypot
@@ -44,6 +43,8 @@ class ColorRushSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.COLOR_RUSH
+
+    private val roundMs: Long get() = ChallengeType.COLOR_RUSH.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -82,9 +83,9 @@ class ColorRushSession(
 
     val totalTargets: Int = bubbles.count { isTarget(it) }
 
-    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
-    override val isComplete: Boolean get() = elapsedMs() >= CHALLENGE_DURATION_MS
+    override val isComplete: Boolean get() = elapsedMs() >= roundMs
 
     /** Target phase active at [t]. */
     fun phaseAt(t: Long = elapsedMs()): RushPhase = phases.lastOrNull { t >= it.startMs } ?: phases.first()
@@ -104,7 +105,7 @@ class ColorRushSession(
 
     /** Tap at normalised point ([x], [y]). Hits the topmost (newest) visible bubble under it. */
     fun tapAt(x: Float, y: Float): Pair<RushTapOutcome, RushBubble?> {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return RushTapOutcome.IGNORED to null
+        if (elapsedMs() >= roundMs) return RushTapOutcome.IGNORED to null
         val b = visible().lastOrNull { hypot(it.x - x, it.y - y) <= it.radius * TOUCH_SLOP }
             ?: return RushTapOutcome.IGNORED to null
         return tap(b.id) to b
@@ -114,7 +115,7 @@ class ColorRushSession(
     fun tap(id: Int): RushTapOutcome {
         val t = elapsedMs()
         val b = bubbles.getOrNull(id) ?: return RushTapOutcome.IGNORED
-        if (t >= CHALLENGE_DURATION_MS || popped[id] || t < b.spawnMs || t >= b.despawnMs) return RushTapOutcome.IGNORED
+        if (t >= roundMs || popped[id] || t < b.spawnMs || t >= b.despawnMs) return RushTapOutcome.IGNORED
         popped[id] = true
         return if (b.colorIndex == targetColor()) {
             hits++
@@ -158,14 +159,14 @@ class ColorRushSession(
 
     private fun buildPhases(random: Random): List<RushPhase> {
         val count = if (difficulty >= 6) 4 else 3
-        val len = CHALLENGE_DURATION_MS / count
+        val len = roundMs / count
         val out = mutableListOf<RushPhase>()
         var prev = -1
         for (i in 0 until count) {
             var c = random.nextInt(colorCount)
             if (c == prev) c = (c + 1 + random.nextInt(colorCount - 1)) % colorCount
             prev = c
-            val end = if (i == count - 1) CHALLENGE_DURATION_MS else (i + 1) * len
+            val end = if (i == count - 1) roundMs else (i + 1) * len
             out += RushPhase(c, i * len, end)
         }
         return out
@@ -174,7 +175,7 @@ class ColorRushSession(
     private fun buildBubbles(random: Random): List<RushBubble> {
         val out = mutableListOf<RushBubble>()
         var t = LEAD_IN_MS
-        while (t < CHALLENGE_DURATION_MS - 300) {
+        while (t < roundMs - 300) {
             val target = phaseAt(t).colorIndex
             // About 40 % targets so there is always something to chase.
             val color = if (random.nextDouble() < TARGET_SHARE) target else {
@@ -191,7 +192,7 @@ class ColorRushSession(
                 val clash = out.any { t < it.despawnMs && hypot(it.x - x, it.y - y) < it.radius + r }
                 if (!clash) break
             }
-            out += RushBubble(out.size, color, x, y, r, t, minOf(t + lifeMs, CHALLENGE_DURATION_MS))
+            out += RushBubble(out.size, color, x, y, r, t, minOf(t + lifeMs, roundMs))
             t += (spawnGapMs * (0.8 + random.nextDouble() * 0.4)).toLong()
         }
         return out

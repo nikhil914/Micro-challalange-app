@@ -3,7 +3,7 @@ package com.microchallenge.core.engine
 import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 
 /**
- * Pure countdown for the 10-second window. UI polls [remainingMs] each frame;
+ * Pure countdown for one round (10 s or 30 s, see ChallengeType.durationMs). UI polls [remainingMs] each frame;
  * no threads or coroutines here so it is trivially testable.
  */
 class Countdown(private val clock: Clock, val durationMs: Long = CHALLENGE_DURATION_MS) {

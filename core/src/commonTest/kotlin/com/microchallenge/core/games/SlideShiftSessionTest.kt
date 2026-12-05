@@ -5,7 +5,7 @@ import com.microchallenge.core.challenges.games.SlideShiftSession
 import com.microchallenge.core.challenges.games.SlideShiftSession.Axis
 import com.microchallenge.core.challenges.games.SlideShiftSession.MoveResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -83,7 +83,7 @@ class SlideShiftSessionTest {
     @Test
     fun `good runs score near the target and wasted moves cost`() {
         val easy = session(d = 1, seed = 2)
-        repeat(5) { solve(easy) }
+        repeat(15) { solve(easy) }
         val r = easy.finish()
         assertEquals(ChallengeType.SLIDE_SHIFT, r.type)
         assertEquals(0.7, r.performance, 1e-9)
@@ -103,7 +103,7 @@ class SlideShiftSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(0)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertEquals(MoveResult.IGNORED, s.shift(Axis.ROW, 0, true))
             val r = s.finish()
             assertEquals(0, r.score)

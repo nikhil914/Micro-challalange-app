@@ -3,7 +3,7 @@ package com.microchallenge.core.games
 import com.microchallenge.core.challenges.games.BubbleSumSession
 import com.microchallenge.core.challenges.games.BubbleSumSession.PopResult
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -78,14 +78,14 @@ class BubbleSumSessionTest {
     @Test
     fun `good runs score near the target`() {
         val easy = session(d = 1, seed = 2)
-        repeat(4) { solve(easy) }
+        repeat(12) { solve(easy) }
         val r = easy.finish()
         assertEquals(ChallengeType.BUBBLE_SUM, r.type)
         assertEquals(0.7, r.performance, 1e-9)
         assertTrue(r.score in 600..750, "score ${r.score}")
-        assertEquals("4 sums · no busts", r.detail)
+        assertEquals("12 sums · no busts", r.detail)
         val hard = session(d = 10, seed = 2)
-        repeat(3) { solve(hard) }
+        repeat(9) { solve(hard) }
         val h = hard.finish()
         assertTrue(h.performance > 0.7)
         assertTrue(h.score > r.score)
@@ -96,7 +96,7 @@ class BubbleSumSessionTest {
         for (d in 1..10) {
             val clock = FakeClock(0)
             val s = session(d = d, clock = clock)
-            clock.advance(CHALLENGE_DURATION_MS)
+            clock.advance(LONG_CHALLENGE_DURATION_MS)
             assertEquals(PopResult.IGNORED, s.pop(s.bubbles.first().id))
             val r = s.finish()
             assertEquals(0, r.score)

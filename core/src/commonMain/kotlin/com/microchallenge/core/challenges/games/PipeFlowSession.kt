@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -32,6 +31,8 @@ class PipeFlowSession(
     enum class TapResult { ROTATED, SOLVED, IGNORED }
 
     override val type: ChallengeType = ChallengeType.PIPE_FLOW
+
+    private val roundMs: Long get() = ChallengeType.PIPE_FLOW.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -90,7 +91,7 @@ class PipeFlowSession(
     /** Time-boxed stream of boards: never completes early. */
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     val phase: Phase
         get() {
@@ -266,7 +267,7 @@ class PipeFlowSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         // Partial credit for pushing water further along an unfinished board.
         val reachedNow = path.count { reach.dist[it] >= 0 }
         val partial = if (moves > 0 && !reach.solved && reachedNow > initialPathReached) {
@@ -274,7 +275,7 @@ class PipeFlowSession(
         } else {
             0.0
         }
-        val units = (solvedValue + partial) * unitsPerBoard
+        val units = (solvedValue + partial) * unitsPerBoard * type.paceFactor
         val raw = units * POINTS_PER_UNIT * Scoring.difficultyBonus(difficulty)
         val performance = (units / GOOD_UNITS).coerceIn(0.0, 1.0)
         val detail = when {

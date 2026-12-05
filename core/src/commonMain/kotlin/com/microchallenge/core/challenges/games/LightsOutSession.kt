@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -28,6 +27,8 @@ class LightsOutSession(
     enum class TapResult { TOGGLED, SOLVED, IGNORED }
 
     override val type: ChallengeType = ChallengeType.LIGHTS_OUT
+
+    private val roundMs: Long get() = ChallengeType.LIGHTS_OUT.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -69,7 +70,7 @@ class LightsOutSession(
     /** Time-boxed stream of boards: never completes early. */
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     fun isOn(cell: Int): Boolean = cell in 0 until cellCount && lights[cell]
 
@@ -124,14 +125,14 @@ class LightsOutSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         // Partial credit only for real progress on a board the player actually touched.
         val partial = if (moves > 0 && onCount < initialOnCount) {
             PARTIAL_SHARE * (initialOnCount - onCount) / initialOnCount
         } else {
             0.0
         }
-        val units = (solvedValue + partial) * par
+        val units = (solvedValue + partial) * par * type.paceFactor
         val raw = units * POINTS_PER_UNIT * Scoring.difficultyBonus(difficulty)
         val performance = (units / GOOD_UNITS).coerceIn(0.0, 1.0)
         val detail = when {

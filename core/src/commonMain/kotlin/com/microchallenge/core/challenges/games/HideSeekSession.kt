@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -30,6 +29,8 @@ class HideSeekSession(
     enum class TapResult { CORRECT, WRONG, IGNORED }
 
     override val type: ChallengeType = ChallengeType.HIDE_SEEK
+
+    private val roundMs: Long get() = ChallengeType.HIDE_SEEK.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -72,7 +73,7 @@ class HideSeekSession(
 
     init { newLayout() }
 
-    private fun elapsed(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsed(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     private fun newLayout() {
         val icons = (0 until ICONS).shuffled(random).take(itemCount)
@@ -95,7 +96,7 @@ class HideSeekSession(
     val askedOnLayout: Int get() = askIndex
 
     fun tap(cell: Int): TapResult {
-        if (elapsed() >= CHALLENGE_DURATION_MS || phase() != Phase.SEEK || cell !in 0 until cellCount) return TapResult.IGNORED
+        if (elapsed() >= roundMs || phase() != Phase.SEEK || cell !in 0 until cellCount) return TapResult.IGNORED
         val target = seeking
         val ok = layout[cell] == target
         if (ok) correct++ else mistakes++
@@ -108,9 +109,10 @@ class HideSeekSession(
     }
 
     override fun finish(): ChallengeResult {
-        val raw = (correct * 80.0 - mistakes * 40.0) * Scoring.difficultyBonus(difficulty)
+        val pace = type.paceFactor
+        val raw = (correct * 80.0 - mistakes * 40.0) * pace * Scoring.difficultyBonus(difficulty)
         val accuracy = Scoring.accuracy(correct, mistakes)
-        val performance = ((correct / 7.0) * accuracy * accuracy).coerceIn(0.0, 1.0)
+        val performance = ((correct * pace / 7.0) * accuracy * accuracy).coerceIn(0.0, 1.0)
         return ChallengeResult(
             type = type,
             score = Scoring.clampScore(raw),

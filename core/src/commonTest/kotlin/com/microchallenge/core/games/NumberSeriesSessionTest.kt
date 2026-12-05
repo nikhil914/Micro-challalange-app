@@ -4,7 +4,7 @@ import com.microchallenge.core.challenges.games.NumberSeriesSession
 import com.microchallenge.core.challenges.games.SeriesPuzzle
 import com.microchallenge.core.challenges.games.SeriesRule
 import com.microchallenge.core.engine.FakeClock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
+import com.microchallenge.core.model.LONG_CHALLENGE_DURATION_MS
 import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -120,21 +120,21 @@ class NumberSeriesSessionTest {
     fun noInputFinishGivesZero() {
         val clock = FakeClock()
         val s = session(5, clock = clock)
-        clock.advance(CHALLENGE_DURATION_MS)
+        clock.advance(LONG_CHALLENGE_DURATION_MS)
         val r = s.finish()
         assertEquals(0, r.score); assertEquals(0.0, r.performance)
-        assertEquals(CHALLENGE_DURATION_MS, r.durationMs)
+        assertEquals(LONG_CHALLENGE_DURATION_MS, r.durationMs)
         assertFalse(s.isComplete)
     }
 
     @Test
-    fun fiveCorrectAtMidDifficultyIsAGoodRun() {
+    fun fiveCorrectPerTenSecondsAtMidDifficultyIsAGoodRun() {
         val clock = FakeClock()
         val s = session(5, clock = clock)
-        repeat(5) { clock.advance(1800); assertTrue(s.answer(s.current.answerIndex)) }
+        repeat(15) { clock.advance(1800); assertTrue(s.answer(s.current.answerIndex)) }
         val r = s.finish()
         assertTrue(r.score in 650..800, "score ${r.score}")
-        assertEquals(5, r.correct)
+        assertEquals(15, r.correct)
         assertTrue(r.performance in 0.6..0.8, "performance ${r.performance}")
     }
 
@@ -158,7 +158,7 @@ class NumberSeriesSessionTest {
         val s = session(3, clock = clock)
         assertFalse(s.answer(-1)); assertFalse(s.answer(4))
         assertEquals(0, s.answeredCount)
-        clock.advance(CHALLENGE_DURATION_MS + 5)
+        clock.advance(LONG_CHALLENGE_DURATION_MS + 5)
         assertFalse(s.answer(s.current.answerIndex))
         assertEquals(0, s.correct)
     }
