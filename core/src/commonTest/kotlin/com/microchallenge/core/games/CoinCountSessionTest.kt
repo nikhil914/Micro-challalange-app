@@ -33,9 +33,10 @@ class CoinCountSessionTest {
     @Test
     fun scoring() {
         val s = CoinCountSession(3, Random(2), FakeClock())
-        repeat(6) { s.answer(s.current.answerIndex) }
+        // 30 s round: 18 right is the same pace as 6 in 10 s.
+        repeat(18) { s.answer(s.current.answerIndex) }
         val r = s.finish()
-        assertEquals(6, r.correct)
+        assertEquals(18, r.correct)
         assertEquals(1.0, r.performance)
     }
 }

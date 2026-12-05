@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -59,6 +58,8 @@ class TwinScenesSession(
     )
 
     override val type: ChallengeType = ChallengeType.TWIN_SCENES
+
+    private val roundMs: Long get() = ChallengeType.TWIN_SCENES.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -157,7 +158,7 @@ class TwinScenesSession(
 
     val phase: Phase
         get() {
-            if (ended || elapsed() >= CHALLENGE_DURATION_MS) return Phase.DONE
+            if (ended || elapsed() >= roundMs) return Phase.DONE
             advanceIfNeeded()
             return if (foundAtMs >= 0) Phase.FOUND else Phase.PLAY
         }
@@ -186,7 +187,7 @@ class TwinScenesSession(
 
     override fun finish(): ChallengeResult {
         ended = true
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         val avg = if (found == 0) 0L else totalFindMs / found
         // Faster finds earn a bonus of up to 60 points each.
         val speedBonus = if (found == 0) 0.0 else found * (60.0 * (1.0 - avg / 4000.0).coerceIn(0.0, 1.0))

@@ -143,7 +143,7 @@ class AppController(
         playClock = PausableClock(clock)
         val sessionRandom = if (intro.isDaily) Random(ChallengePicker.dailySeed(today())) else random
         val session = ChallengeRegistry.create(intro.type, intro.difficulty, sessionRandom, playClock)
-        val countdown = Countdown(playClock).also { it.start() }
+        val countdown = Countdown(playClock, session.type.durationMs).also { it.start() }
         setScreen(Screen.Playing(session, countdown, intro.isDaily))
     }
 

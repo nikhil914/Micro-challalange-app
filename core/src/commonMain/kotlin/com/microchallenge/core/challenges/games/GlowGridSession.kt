@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -31,6 +30,8 @@ class GlowGridSession(
     data class Round(val gridSize: Int, val pattern: Set<Int>, val studyMs: Long)
 
     override val type: ChallengeType = ChallengeType.GLOW_GRID
+
+    private val roundMs: Long get() = ChallengeType.GLOW_GRID.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -92,7 +93,7 @@ class GlowGridSession(
 
     val phase: Phase
         get() {
-            if (ended || elapsed() >= CHALLENGE_DURATION_MS) return Phase.DONE
+            if (ended || elapsed() >= roundMs) return Phase.DONE
             advanceIfNeeded()
             val t = elapsed() - roundStartMs
             return when {
@@ -154,10 +155,11 @@ class GlowGridSession(
 
     override fun finish(): ChallengeResult {
         ended = true
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
-        val raw = (tilesFound * 45.0 + roundsCleared * 90.0 - mistakes * 20.0) * Scoring.difficultyBonus(difficulty)
+        val duration = elapsed().coerceIn(0L, roundMs)
+        val pace = type.paceFactor
+        val raw = (tilesFound * 45.0 + roundsCleared * 90.0 - mistakes * 20.0) * pace * Scoring.difficultyBonus(difficulty)
         val acc = Scoring.accuracy(tilesFound, mistakes)
-        val performance = (0.6 * acc + 0.4 * (roundsCleared / 3.0).coerceAtMost(1.0)).coerceIn(0.0, 1.0)
+        val performance = (0.6 * acc + 0.4 * (roundsCleared * pace / 3.0).coerceAtMost(1.0)).coerceIn(0.0, 1.0)
         val detail = when {
             tilesFound == 0 && mistakes == 0 -> "No taps"
             else -> "$roundsCleared rounds · $tilesFound tiles"

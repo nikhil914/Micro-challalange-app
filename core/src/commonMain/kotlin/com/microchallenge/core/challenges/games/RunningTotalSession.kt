@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.abs
@@ -42,6 +41,8 @@ class RunningTotalSession(
     enum class Phase { SHOW, ANSWER, GAP }
 
     override val type: ChallengeType = ChallengeType.RUNNING_TOTAL
+
+    private val roundMs: Long get() = ChallengeType.RUNNING_TOTAL.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -75,7 +76,7 @@ class RunningTotalSession(
 
     override val isComplete: Boolean get() = false
 
-    private fun elapsed(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsed(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     private fun newRound(): RunningRound {
         val (startRange, stepRange) = when {
@@ -128,7 +129,7 @@ class RunningTotalSession(
 
     /** Tap choice [index]. Only accepted while the choices are up. Returns true when right. */
     fun answer(index: Int): Boolean {
-        if (elapsed() >= CHALLENGE_DURATION_MS || phase() != Phase.ANSWER || index !in round.choices.indices) return false
+        if (elapsed() >= roundMs || phase() != Phase.ANSWER || index !in round.choices.indices) return false
         val ok = index == round.answerIndex
         if (ok) correct++ else mistakes++
         lastCorrect = ok
@@ -140,9 +141,10 @@ class RunningTotalSession(
     }
 
     override fun finish(): ChallengeResult {
-        val raw = (correct * 380.0 - mistakes * 120.0) * Scoring.difficultyBonus(difficulty)
+        val pace = type.paceFactor
+        val raw = (correct * 380.0 - mistakes * 120.0) * pace * Scoring.difficultyBonus(difficulty)
         val accuracy = Scoring.accuracy(correct, mistakes)
-        val performance = ((correct / 2.0) * accuracy).coerceIn(0.0, 1.0)
+        val performance = ((correct * pace / 2.0) * accuracy).coerceIn(0.0, 1.0)
         return ChallengeResult(
             type = type,
             score = Scoring.clampScore(raw),

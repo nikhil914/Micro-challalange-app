@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -36,6 +35,8 @@ class WeighInSession(
     enum class Ask { HEAVIEST, LIGHTEST }
 
     override val type: ChallengeType = ChallengeType.WEIGH_IN
+
+    private val roundMs: Long get() = ChallengeType.WEIGH_IN.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -79,7 +80,7 @@ class WeighInSession(
 
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     /** Tap weight [id] as the answer. Returns true when right. Any valid tap deals the next round. */
     fun choose(id: Int): Boolean {
@@ -105,9 +106,9 @@ class WeighInSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         val good = GOOD_EASY - (difficulty - 1) * GOOD_STEP
-        val units = correct - MISTAKE_WEIGHT * mistakes
+        val units = (correct - MISTAKE_WEIGHT * mistakes) * type.paceFactor
         val ratio = (units / good).coerceAtLeast(0.0)
         val performance = (ratio * GOOD_PERFORMANCE).coerceIn(0.0, 1.0)
         val raw = ratio * POINTS_AT_GOOD * Scoring.difficultyBonus(difficulty)

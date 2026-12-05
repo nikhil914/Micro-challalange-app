@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.math.abs
@@ -52,6 +51,8 @@ class StackTowerSession(
     )
 
     override val type: ChallengeType = ChallengeType.STACK_TOWER
+
+    private val roundMs: Long get() = ChallengeType.STACK_TOWER.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -91,7 +92,7 @@ class StackTowerSession(
     private val firstFromLeft: Boolean = random.nextBoolean()
 
     /** Session-relative time, capped at the challenge length. */
-    fun nowMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    fun nowMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /** Pass time for the block now moving: 4% faster per floor, never below 70% of the start. */
     fun sweepMs(): Long = max((baseSweepMs * 0.7).toLong(), (baseSweepMs * SPEEDUP.pow(height.toDouble())).toLong())
@@ -111,7 +112,7 @@ class StackTowerSession(
     }
 
     /** False once the run is over: missed, or time is up. */
-    fun canDrop(): Boolean = !missed && nowMs() < CHALLENGE_DURATION_MS
+    fun canDrop(): Boolean = !missed && nowMs() < roundMs
 
     override val isComplete: Boolean get() = missed
 

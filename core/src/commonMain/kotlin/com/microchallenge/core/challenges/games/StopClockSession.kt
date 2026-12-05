@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.text.roundHalfUp
@@ -27,6 +26,8 @@ class StopClockSession(
 ) : ChallengeSession {
 
     override val type: ChallengeType = ChallengeType.STOP_CLOCK
+
+    private val roundMs: Long get() = ChallengeType.STOP_CLOCK.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -64,9 +65,9 @@ class StopClockSession(
     override val isComplete: Boolean
         get() = errors.size >= ROUNDS && clock.monotonicMs() - stoppedAtMs >= GAP_MS
 
-    private fun now(): Long = clock.monotonicMs().coerceAtMost(startMs + CHALLENGE_DURATION_MS)
+    private fun now(): Long = clock.monotonicMs().coerceAtMost(startMs + roundMs)
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     /** Starts the next round once the pause after a stop is over. */
     private fun sync() {
@@ -113,7 +114,7 @@ class StopClockSession(
      * or null when ignored: during the pause, after the last round, or after 10 s.
      */
     fun stop(): Long? {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return null
+        if (elapsedMs() >= roundMs) return null
         sync()
         if (!running) return null
         val nowMs = clock.monotonicMs()

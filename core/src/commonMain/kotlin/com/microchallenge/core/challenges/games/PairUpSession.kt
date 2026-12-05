@@ -5,13 +5,12 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 
 /**
- * Pair Up: a classic memory "concentration" board squeezed into 10 seconds.
+ * Pair Up: a classic memory "concentration" board on a short clock.
  *
  * Every board starts face up for a short preview, then flips face down. Flip two cards:
  * a match stays up, a miss shows both cards briefly and flips them back. Clearing the
@@ -32,6 +31,8 @@ class PairUpSession(
     enum class FlipResult { FLIPPED, MATCH, MISMATCH, BOARD_CLEARED, IGNORED }
 
     override val type: ChallengeType = ChallengeType.PAIR_UP
+
+    private val roundMs: Long get() = ChallengeType.PAIR_UP.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -86,7 +87,7 @@ class PairUpSession(
 
     override val isComplete: Boolean get() = false
 
-    val isTimeUp: Boolean get() = elapsed() >= CHALLENGE_DURATION_MS
+    val isTimeUp: Boolean get() = elapsed() >= roundMs
 
     fun phase(): Phase = if (now() - boardStartMs < previewMs) Phase.PREVIEW else Phase.PLAY
 
@@ -150,10 +151,10 @@ class PairUpSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         // Bigger boards and shorter previews make each pair worth more.
         val good = GOOD_MATCHES_EASY - (difficulty - 1) * GOOD_MATCHES_STEP
-        val units = matches - MISTAKE_WEIGHT * mistakes
+        val units = (matches - MISTAKE_WEIGHT * mistakes) * type.paceFactor
         val ratio = (units / good).coerceAtLeast(0.0)
         val performance = (ratio * GOOD_PERFORMANCE).coerceIn(0.0, 1.0)
         val raw = ratio * POINTS_AT_GOOD * Scoring.difficultyBonus(difficulty)

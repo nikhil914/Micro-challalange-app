@@ -47,7 +47,7 @@ fun StopClockScreen(session: StopClockSession, elapsedMs: Long, onInput: () -> U
     val currentOnInput by rememberUpdatedState(onInput)
 
     // elapsedMs changes every frame, which keeps the readout below live.
-    val timeUp = elapsedMs >= 10_000L
+    val timeUp = elapsedMs >= session.type.durationMs
     val running = session.isRunning() && !timeUp
     val readingMs = session.runningMs()
     val targetMs = session.targetMs

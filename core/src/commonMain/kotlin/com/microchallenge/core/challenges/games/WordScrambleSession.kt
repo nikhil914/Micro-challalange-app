@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -32,6 +31,8 @@ class WordScrambleSession(
     data class Round(val number: Int, val target: String, val letters: List<Char>)
 
     override val type: ChallengeType = ChallengeType.WORD_SCRAMBLE
+
+    private val roundMs: Long get() = ChallengeType.WORD_SCRAMBLE.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -99,7 +100,7 @@ class WordScrambleSession(
 
     val phase: Phase
         get() {
-            if (ended || elapsed() >= CHALLENGE_DURATION_MS) return Phase.DONE
+            if (ended || elapsed() >= roundMs) return Phase.DONE
             advanceIfNeeded()
             return when {
                 feedbackAtMs < 0 -> Phase.PLAY
@@ -157,10 +158,11 @@ class WordScrambleSession(
 
     override fun finish(): ChallengeResult {
         ended = true
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
-        val raw = (lettersSolved * 32.0 + wordsSolved * 70.0 - mistakes * 25.0) * Scoring.difficultyBonus(difficulty)
+        val duration = elapsed().coerceIn(0L, roundMs)
+        val pace = type.paceFactor
+        val raw = (lettersSolved * 32.0 + wordsSolved * 70.0 - mistakes * 25.0) * pace * Scoring.difficultyBonus(difficulty)
         val acc = Scoring.accuracy(wordsSolved, mistakes)
-        val performance = (0.5 * acc + 0.5 * (wordsSolved / 3.0).coerceAtMost(1.0)).coerceIn(0.0, 1.0)
+        val performance = (0.5 * acc + 0.5 * (wordsSolved * pace / 3.0).coerceAtMost(1.0)).coerceIn(0.0, 1.0)
         val detail = when {
             wordsSolved == 0 && mistakes == 0 -> "No words"
             wordsSolved == 1 -> "1 word"

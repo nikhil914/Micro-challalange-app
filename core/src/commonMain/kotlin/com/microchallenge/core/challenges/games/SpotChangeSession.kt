@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -41,6 +40,8 @@ class SpotChangeSession(
     enum class Phase { STUDY, MASK, FIND }
 
     override val type: ChallengeType = ChallengeType.SPOT_CHANGE
+
+    private val roundMs: Long get() = ChallengeType.SPOT_CHANGE.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -87,7 +88,7 @@ class SpotChangeSession(
 
     init { newRound() }
 
-    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, CHALLENGE_DURATION_MS)
+    private fun elapsedMs(): Long = (clock.monotonicMs() - startMs).coerceIn(0L, roundMs)
 
     fun phase(): Phase {
         val t = clock.monotonicMs() - roundStartMs
@@ -110,7 +111,7 @@ class SpotChangeSession(
      * Ignored (returns false) before the changed grid is up, after 10 s, or for a bad index.
      */
     fun tap(index: Int): Boolean {
-        if (elapsedMs() >= CHALLENGE_DURATION_MS) return false
+        if (elapsedMs() >= roundMs) return false
         if (phase() != Phase.FIND) return false
         if (index !in changedTiles.indices) return false
         val ok = index == changedIndex

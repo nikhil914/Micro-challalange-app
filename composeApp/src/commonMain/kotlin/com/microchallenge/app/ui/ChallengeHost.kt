@@ -157,7 +157,7 @@ import com.microchallenge.core.challenges.games.SequenceMemorySession
 import com.microchallenge.core.text.formatFixed
 
 /**
- * Runs the 10-second window: a frame loop drives [elapsedMs], the timer bar,
+ * Runs one round (10 s or 30 s): a frame loop drives [elapsedMs], the timer bar,
  * and ends the play when time is up or the session finishes early.
  */
 @Composable

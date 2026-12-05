@@ -5,7 +5,6 @@ import com.microchallenge.core.challenges.MAX_DIFFICULTY
 import com.microchallenge.core.challenges.MIN_DIFFICULTY
 import com.microchallenge.core.challenges.Scoring
 import com.microchallenge.core.engine.Clock
-import com.microchallenge.core.model.CHALLENGE_DURATION_MS
 import com.microchallenge.core.model.ChallengeResult
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
@@ -31,6 +30,8 @@ class ChimpOrderSession(
     enum class TapResult { CORRECT, BOARD_CLEARED, COMPLETED, WRONG, IGNORED }
 
     override val type: ChallengeType = ChallengeType.CHIMP_ORDER
+
+    private val roundMs: Long get() = ChallengeType.CHIMP_ORDER.durationMs
     override val difficulty: Int = difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY)
 
     private val startMs: Long = clock.monotonicMs()
@@ -102,7 +103,7 @@ class ChimpOrderSession(
         get() {
             val t = elapsed()
             return when {
-                ended || t >= CHALLENGE_DURATION_MS -> Phase.DONE
+                ended || t >= roundMs -> Phase.DONE
                 !hiddenEarly && t < boardStartMs + showMs -> Phase.SHOW
                 else -> Phase.INPUT
             }
@@ -154,7 +155,7 @@ class ChimpOrderSession(
     }
 
     override fun finish(): ChallengeResult {
-        val duration = elapsed().coerceIn(0L, CHALLENGE_DURATION_MS)
+        val duration = elapsed().coerceIn(0L, roundMs)
         ended = true
         val firstFrac = firstProgress.toDouble() / firstCount
         val firstCleared = firstProgress == firstCount

@@ -1,20 +1,22 @@
 # Challenge contract (read before adding a game)
 
 Core (Kotlin Multiplatform, common code only, `core/src/commonMain/kotlin/com/microchallenge/core/`):
-- `model/ChallengeType.kt`: enum of all games.
+- `model/ChallengeType.kt`: enum of all games. `durationMs` sets each game's round length: 10 s for speed and reflex games, 30 s for puzzle, memory and multi-step thinking games. To move a game, add it to (or remove it from) the list in `durationMs`.
 - `challenges/ChallengeSession.kt`: `ChallengeSession` interface, `Scoring` helpers, difficulty 1..10.
 - `challenges/ChallengeRegistry.kt`: maps type to constructor `XSession(difficulty: Int, random: Random, clock: Clock)`.
 - `engine/Clock.kt`: `Clock` (monotonicMs, wallMs), `FakeClock` for tests.
-- `model/ChallengeResult.kt`: score 0..1000, performance 0..1, `CHALLENGE_DURATION_MS = 10_000`.
+- `model/ChallengeResult.kt`: score 0..1000, performance 0..1, `CHALLENGE_DURATION_MS = 10_000` (quick round), `LONG_CHALLENGE_DURATION_MS = 30_000` (long round).
 
 Each game session:
 - Lives in package `com.microchallenge.core.challenges.games`, file `XSession.kt`.
 - Is a deterministic state machine given the `Random` seed. No Android, no threads, no coroutines.
-- Reads time only via `clock.monotonicMs()`. Captures its start time in the constructor (host builds it the moment the 10 s window starts). The host's clock pauses while app is backgrounded.
+- Reads time only via `clock.monotonicMs()`. Captures its start time in the constructor (host builds it the moment the round starts). The host's clock pauses while app is backgrounded.
 - Exposes input methods the UI calls (e.g. `tap(index)`), plus read-only state the UI renders. Methods that depend on time compute phase from `clock.monotonicMs() - startMs`.
-- `isComplete` true when the run ended before 10 s (e.g. memory answer submitted, false start).
+- Uses `type.durationMs` for the end of the round, never a hard-coded 10 s.
+- `isComplete` true when the run ended before time ran out (e.g. memory answer submitted, false start).
 - `finish()` returns `ChallengeResult` with score 0..1000 (use `Scoring`), performance 0..1 (~0.7 = "good, appropriately hard"), `durationMs` = elapsed, short human `detail` (e.g. "Avg 312 ms").
-- Must be safe if `finish()` is called at 10 s without any input (score 0, performance 0).
+- Scores for "as many as you can" games are points per 10 s: multiply totals (and counts fed into performance) by `type.paceFactor` (1.0 for 10 s games, 1/3 for 30 s games). Single-attempt games (one sequence, one number) need no pacing.
+- Must be safe if `finish()` is called at the end of the round without any input (score 0, performance 0).
 - Difficulty knob scales across 1..10 meaningfully.
 
 Tests: `core/src/commonTest/kotlin/com/microchallenge/core/games/XSessionTest.kt`, kotlin.test only (`kotlin.test.Test`), use `FakeClock`. Run with `./gradlew :core:jvmTest` (`:core:allTests` on a Mac adds the iOS simulator).
