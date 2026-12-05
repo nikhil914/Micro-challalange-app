@@ -1,6 +1,7 @@
 package com.microchallenge.core.challenges.batches
 
 import com.microchallenge.core.challenges.ChallengeFactory
+import com.microchallenge.core.challenges.games.PixelCluesSession
 import com.microchallenge.core.model.ChallengeType
 
 /**
@@ -9,4 +10,5 @@ import com.microchallenge.core.model.ChallengeType
  * Add one line per game, e.g. `ChallengeType.X to ChallengeFactory { d, r, c -> XSession(d, r, c) },`.
  */
 internal val batch05Factories: Map<ChallengeType, ChallengeFactory> = mapOf(
+    ChallengeType.PIXEL_CLUES to ChallengeFactory { d, r, c -> PixelCluesSession(d, r, c) },
 )
