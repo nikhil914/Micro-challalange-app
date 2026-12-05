@@ -28,6 +28,11 @@ import com.microchallenge.app.ui.design.Shapes
 import com.microchallenge.app.ui.design.rememberGameFeedback
 import com.microchallenge.app.ui.design.style
 import com.microchallenge.core.model.ChallengeType
+import com.microchallenge.app.games.batches.BatchGameScreen
+import com.microchallenge.app.ui.design.SoftButton
+import com.microchallenge.core.challenges.PuzzleSession
+import com.microchallenge.core.challenges.UntimedPuzzle
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -157,8 +162,9 @@ import com.microchallenge.core.challenges.games.SequenceMemorySession
 import com.microchallenge.core.text.formatFixed
 
 /**
- * Runs one round (10 s or 30 s): a frame loop drives [elapsedMs], the timer bar,
- * and ends the play when time is up or the session finishes early.
+ * Runs one round (10 s to 90 s, or untimed): a frame loop drives [elapsedMs], the timer bar,
+ * and ends the play when time is up or the session finishes early. Untimed puzzles get a
+ * count-up clock plus Hint and Give up buttons instead of the countdown bar.
  */
 @Composable
 fun ChallengeHost(playing: Screen.Playing, onFinished: () -> Unit) {
@@ -187,7 +193,11 @@ fun ChallengeHost(playing: Screen.Playing, onFinished: () -> Unit) {
     val feedback = rememberGameFeedback(haptics)
 
     Column(Modifier.fillMaxSize()) {
-        HostHeader(session.type, remaining, countdown.durationMs)
+        if (session is UntimedPuzzle) {
+            PuzzleHeader(session.type, elapsedMs)
+        } else {
+            HostHeader(session.type, remaining, countdown.durationMs)
+        }
         Spacer(Modifier.height(12.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
         CompositionLocalProvider(LocalGameFeedback provides feedback) {
@@ -243,12 +253,47 @@ fun ChallengeHost(playing: Screen.Playing, onFinished: () -> Unit) {
                 is HideSeekSession -> HideSeekScreen(session, elapsedMs, onInput)
                 is ArrowMazeSession -> ArrowMazeScreen(session, elapsedMs, onInput)
                 is NewcomerSession -> NewcomerScreen(session, elapsedMs, onInput)
-                else -> Text("Unknown challenge")
+                else -> if (!BatchGameScreen(session, elapsedMs, onInput)) Text("Unknown challenge")
             }
         }
         // Drawn over the game; never takes touches.
         FeedbackOverlay(feedback)
         }
+        if (session is UntimedPuzzle) {
+            Spacer(Modifier.height(8.dp))
+            PuzzleControls(session, onInput)
+        }
+    }
+}
+
+/** Untimed puzzles: game name plus a calm count-up clock instead of a countdown bar. */
+@Composable
+private fun PuzzleHeader(type: ChallengeType, elapsedMs: Long) {
+    val style = type.skill.style()
+    val clock = PuzzleSession.formatClock(elapsedMs)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(6.dp).height(26.dp).clip(Shapes.pill).background(style.brush))
+        Text(type.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f).padding(start = 10.dp))
+        Text(
+            clock,
+            fontFamily = AppFonts.display, fontWeight = FontWeight.Black, fontSize = 24.sp, color = Palette.TextDim,
+            modifier = Modifier.semantics { contentDescription = "No time limit, $clock played" },
+        )
+    }
+}
+
+/** Hint and Give up for untimed puzzles. Both count against the score, so they sit below the board. */
+@Composable
+private fun PuzzleControls(puzzle: UntimedPuzzle, onInput: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        SoftButton(
+            if (puzzle.hintsUsed == 0) "Hint" else "Hint (${puzzle.hintsUsed})",
+            { if (puzzle.hint()) onInput() },
+            Modifier.weight(1f),
+            enabled = puzzle.canHint,
+        )
+        SoftButton("Give up", { puzzle.giveUp(); onInput() }, Modifier.weight(1f), enabled = !puzzle.solved && !puzzle.gaveUp)
     }
 }
 
