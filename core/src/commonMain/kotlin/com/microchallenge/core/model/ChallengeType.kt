@@ -6,8 +6,17 @@ enum class Skill { MEMORY, SPEED, ATTENTION, LOGIC, MATH }
 /**
  * Every micro-challenge in the app. Add a new type here, then register its
  * generator in [com.microchallenge.core.challenges.ChallengeRegistry].
+ *
+ * New games go inside their batch's region below and declare their round length, e.g.
+ * `ORBIT_HOP("Orbit Hop", Skill.SPEED, "Tap to leap...", Timing.LONG),`.
  */
-enum class ChallengeType(val title: String, val skill: Skill, val instructions: String) {
+enum class ChallengeType(
+    val title: String,
+    val skill: Skill,
+    val instructions: String,
+    /** Round length tier. New games pass it here; null falls back to the list in [timing]. */
+    private val tier: Timing? = null,
+) {
     REACTION_TAP("Reaction Tap", Skill.SPEED, "Wait for green, then tap as fast as you can."),
     NUMBER_MEMORY("Number Memory", Skill.MEMORY, "Memorize the digits, then type them back."),
     SEQUENCE_MEMORY("Pattern Recall", Skill.MEMORY, "Watch the tiles light up, then repeat the order."),
@@ -61,25 +70,66 @@ enum class ChallengeType(val title: String, val skill: Skill, val instructions: 
     HIDE_SEEK("Hide and Seek", Skill.MEMORY, "Remember where each icon sits. When they hide, tap the square of the icon named."),
     ARROW_MAZE("Arrow Maze", Skill.LOGIC, "From the start square, hop along the arrows the number of times shown. Tap where you land."),
     NEWCOMER("Newcomer", Skill.MEMORY, "Remember the cards. Each round one new card joins them: tap the newcomer."),
+
+    // region batch 01 (new games of batch 01 go between these two lines)
+    // endregion batch 01
+
+    // region batch 02 (new games of batch 02 go between these two lines)
+    // endregion batch 02
+
+    // region batch 03 (new games of batch 03 go between these two lines)
+    // endregion batch 03
+
+    // region batch 04 (new games of batch 04 go between these two lines)
+    // endregion batch 04
+
+    // region batch 05 (new games of batch 05 go between these two lines)
+    // endregion batch 05
+
+    // region batch 06 (new games of batch 06 go between these two lines)
+    // endregion batch 06
+
+    // region batch 07 (new games of batch 07 go between these two lines)
+    // endregion batch 07
+
+    // region batch 08 (new games of batch 08 go between these two lines)
+    // endregion batch 08
+
+    // region batch 09 (new games of batch 09 go between these two lines)
+    // endregion batch 09
+
+    // region batch 10 (new games of batch 10 go between these two lines)
+    // endregion batch 10
+
     ;
 
-    /**
-     * How long one round of this game lasts. Speed and reflex games keep the quick 10 s round;
-     * games that need a moment of thought (puzzles, memory, multi-step logic and maths) get 30 s.
-     */
-    val durationMs: Long
-        get() = when (this) {
+    /** How long a round runs. See [Timing]. New games declare it in their constructor call. */
+    val timing: Timing
+        get() = tier ?: when (this) {
             LIGHTS_OUT, SLIDE_SHIFT, SLIDING_TILE, PIPE_FLOW, WORD_SCRAMBLE, BANK_SHOT,
             NUMBER_SERIES, WEIGH_IN, CLOCK_READ, LADDER_PATH, COMPASS_TURN, ARROW_MAZE,
             TIME_JUMP, COIN_COUNT, BUBBLE_SUM, RUNNING_TOTAL,
             NUMBER_MEMORY, BACKWARD_DIGITS, SEQUENCE_MEMORY, REVERSE_RECALL, CHIMP_ORDER,
             PAIR_UP, GLOW_GRID, HIDE_SEEK, NEWCOMER,
-            -> LONG_CHALLENGE_DURATION_MS
-            else -> CHALLENGE_DURATION_MS
+            -> Timing.THINK
+            else -> Timing.QUICK
         }
+
+    /** True for puzzles with no countdown: the round ends when solved or given up. */
+    val isUntimed: Boolean get() = timing == Timing.UNTIMED
+
+    /**
+     * How long one round of this game lasts: 10 s for speed and reflex games, 30 s for games
+     * that need a moment of thought, 60 s or 90 s for long games. Untimed puzzles get a
+     * generous safety cap ([UNTIMED_CAP_MS]) so a forgotten round still ends.
+     */
+    val durationMs: Long get() = timing.durationMs
 
     /** Whole seconds in one round, for labels like "30s". */
     val durationSeconds: Int get() = (durationMs / 1000).toInt()
+
+    /** Short badge text: "10s", "30s", "60s", "90s", or "No limit" for untimed puzzles. */
+    val timeLabel: String get() = if (isUntimed) "No limit" else "${durationSeconds}s"
 
     /**
      * Share of a quick round that one second of this game is worth: 1.0 for 10 s games,
@@ -87,5 +137,25 @@ enum class ChallengeType(val title: String, val skill: Skill, val instructions: 
      * this, so a score is always points per 10 s. That keeps 10 s and 30 s scores on the
      * same 0..1000 scale and keeps best scores saved before round lengths changed fair.
      */
-    val paceFactor: Double get() = CHALLENGE_DURATION_MS.toDouble() / durationMs
+    val paceFactor: Double get() = if (isUntimed) 1.0 else CHALLENGE_DURATION_MS.toDouble() / durationMs
+
+    companion object {
+        /** Games with a countdown, in declaration order. Quick Play and the daily pick draw from these. */
+        val timed: List<ChallengeType> get() = entries.filterNot { it.isUntimed }
+
+        /** Puzzles with no time limit. */
+        val untimed: List<ChallengeType> get() = entries.filter { it.isUntimed }
+    }
+}
+
+/**
+ * Round length tiers. Games in a tier share a timer length; [UNTIMED] puzzles show a
+ * count-up clock and end when solved or given up.
+ */
+enum class Timing(val durationMs: Long, val label: String) {
+    QUICK(CHALLENGE_DURATION_MS, "Quick"),
+    THINK(LONG_CHALLENGE_DURATION_MS, "Thinking"),
+    LONG(MINUTE_CHALLENGE_DURATION_MS, "Long"),
+    EXTENDED(EXTENDED_CHALLENGE_DURATION_MS, "Long"),
+    UNTIMED(UNTIMED_CAP_MS, "No time limit"),
 }

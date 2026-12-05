@@ -6,6 +6,18 @@ const val CHALLENGE_DURATION_MS: Long = 10_000L
 /** Length of a long round (puzzle, memory and thinking games), in milliseconds. */
 const val LONG_CHALLENGE_DURATION_MS: Long = 30_000L
 
+/** Length of a one-minute round (long, multi-step games), in milliseconds. */
+const val MINUTE_CHALLENGE_DURATION_MS: Long = 60_000L
+
+/** Length of a 90-second round (the longest timed games), in milliseconds. */
+const val EXTENDED_CHALLENGE_DURATION_MS: Long = 90_000L
+
+/**
+ * Safety cap for untimed puzzles. The player sees no countdown; a round left open this
+ * long (an hour of play time, pauses excluded) simply ends unsolved.
+ */
+const val UNTIMED_CAP_MS: Long = 3_600_000L
+
 /**
  * Outcome of one play. [score] is normalised to 0..1000 so different
  * challenges can share streak, rating and daily-total logic.

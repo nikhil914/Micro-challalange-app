@@ -126,7 +126,7 @@ fun IntroScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SkillChip(style)
                 Spacer(Modifier.width(8.dp))
-                Text("Level ${intro.difficulty} · ${intro.type.durationSeconds}s round", style = MaterialTheme.typography.labelLarge,
+                Text("Level ${intro.difficulty} · ${if (intro.type.isUntimed) "no time limit" else "${intro.type.durationSeconds}s round"}", style = MaterialTheme.typography.labelLarge,
                     color = Palette.TextDim)
             }
             Spacer(Modifier.height(16.dp))
@@ -154,7 +154,7 @@ fun IntroScreen(
                 Countdown(counting, style.start)
             } else {
                 Column {
-                    ChunkyButton("Play · ${intro.type.durationSeconds}s", { counting = 3 }, Modifier.fillMaxWidth(), height = 68.dp, fontSize = 24.sp,
+                    ChunkyButton(if (intro.type.isUntimed) "Play" else "Play · ${intro.type.durationSeconds}s", { counting = 3 }, Modifier.fillMaxWidth(), height = 68.dp, fontSize = 24.sp,
                         face = style.start, edge = lerp(style.end, Color.Black, 0.45f), textColor = Color(0xFF14102B))
                     if (intro.random && !intro.isDaily) {
                         Spacer(Modifier.height(10.dp))
