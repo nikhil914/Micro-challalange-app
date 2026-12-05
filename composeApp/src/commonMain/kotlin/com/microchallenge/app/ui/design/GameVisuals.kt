@@ -32,6 +32,16 @@ import androidx.compose.ui.unit.sp
 import com.microchallenge.app.games.GameArt
 import com.microchallenge.app.games.drawIcon
 import com.microchallenge.core.model.ChallengeType
+import com.microchallenge.app.games.batches.batch01Glyphs
+import com.microchallenge.app.games.batches.batch02Glyphs
+import com.microchallenge.app.games.batches.batch03Glyphs
+import com.microchallenge.app.games.batches.batch04Glyphs
+import com.microchallenge.app.games.batches.batch05Glyphs
+import com.microchallenge.app.games.batches.batch06Glyphs
+import com.microchallenge.app.games.batches.batch07Glyphs
+import com.microchallenge.app.games.batches.batch08Glyphs
+import com.microchallenge.app.games.batches.batch09Glyphs
+import com.microchallenge.app.games.batches.batch10Glyphs
 
 /** What sits in the middle of a game's tile: one of the [GameArt] icons, or a short bold label. */
 sealed interface GameGlyph {
@@ -104,7 +114,13 @@ object GameVisuals {
         art("NEWCOMER", GameArt.ICON_LEAF)
     }
 
-    fun glyph(type: ChallengeType): GameGlyph = glyphs[type] ?: GameGlyph.Art(GameArt.ICON_STAR)
+    /** Tiles for games added in batches; each batch owns its own map in `games/batches/`. */
+    private val batchGlyphs: Map<ChallengeType, GameGlyph> by lazy {
+        batch01Glyphs + batch02Glyphs + batch03Glyphs + batch04Glyphs + batch05Glyphs +
+            batch06Glyphs + batch07Glyphs + batch08Glyphs + batch09Glyphs + batch10Glyphs
+    }
+
+    fun glyph(type: ChallengeType): GameGlyph = glyphs[type] ?: batchGlyphs[type] ?: GameGlyph.Art(GameArt.ICON_STAR)
     fun style(type: ChallengeType): SkillStyle = type.skill.style()
 }
 
@@ -160,7 +176,8 @@ fun GameCard(
             .border(1.dp, Brush.verticalGradient(listOf(style.start.copy(alpha = 0.55f), Palette.Outline)), Shapes.tile)
             .semantics(mergeDescendants = true) {
                 contentDescription = buildString {
-                    append(type.title).append(", ").append(style.label).append(", ${type.durationSeconds} second round")
+                    append(type.title).append(", ").append(style.label)
+                    append(if (type.isUntimed) ", no time limit" else ", ${type.durationSeconds} second round")
                     if (plays == 0) append(", new") else append(", best $best, ${medal.label} medal")
                 }
             },
@@ -172,7 +189,7 @@ fun GameCard(
         ) {
             GameIcon(type, size = 60.dp)
             Text(
-                "${type.durationSeconds}s", Modifier.align(Alignment.TopStart).padding(8.dp).clip(Shapes.pill)
+                type.timeLabel, Modifier.align(Alignment.TopStart).padding(8.dp).clip(Shapes.pill)
                     .background(Color.Black.copy(alpha = 0.3f)).padding(horizontal = 8.dp, vertical = 2.dp),
                 color = Palette.Text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
             )

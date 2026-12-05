@@ -51,11 +51,21 @@ import com.microchallenge.core.challenges.games.TimeJumpSession
 import com.microchallenge.core.challenges.games.HideSeekSession
 import com.microchallenge.core.challenges.games.ArrowMazeSession
 import com.microchallenge.core.challenges.games.NewcomerSession
+import com.microchallenge.core.challenges.batches.batch01Factories
+import com.microchallenge.core.challenges.batches.batch02Factories
+import com.microchallenge.core.challenges.batches.batch03Factories
+import com.microchallenge.core.challenges.batches.batch04Factories
+import com.microchallenge.core.challenges.batches.batch05Factories
+import com.microchallenge.core.challenges.batches.batch06Factories
+import com.microchallenge.core.challenges.batches.batch07Factories
+import com.microchallenge.core.challenges.batches.batch08Factories
+import com.microchallenge.core.challenges.batches.batch09Factories
+import com.microchallenge.core.challenges.batches.batch10Factories
 import com.microchallenge.core.engine.Clock
 import com.microchallenge.core.model.ChallengeType
 import kotlin.random.Random
 
-/** Maps each [ChallengeType] to its factory. */
+/** Maps each [ChallengeType] to its factory. Games added in batches register in `batches/GameBatchNN.kt`. */
 object ChallengeRegistry {
     private val factories: Map<ChallengeType, ChallengeFactory> = mapOf(
         ChallengeType.REACTION_TAP to ChallengeFactory { d, r, c -> ReactionTapSession(d, r, c) },
@@ -111,7 +121,8 @@ object ChallengeRegistry {
         ChallengeType.HIDE_SEEK to ChallengeFactory { d, r, c -> HideSeekSession(d, r, c) },
         ChallengeType.ARROW_MAZE to ChallengeFactory { d, r, c -> ArrowMazeSession(d, r, c) },
         ChallengeType.NEWCOMER to ChallengeFactory { d, r, c -> NewcomerSession(d, r, c) },
-    )
+    ) + batch01Factories + batch02Factories + batch03Factories + batch04Factories + batch05Factories +
+        batch06Factories + batch07Factories + batch08Factories + batch09Factories + batch10Factories
 
     fun create(type: ChallengeType, difficulty: Int, random: Random, clock: Clock): ChallengeSession =
         factories.getValue(type).create(difficulty.coerceIn(MIN_DIFFICULTY, MAX_DIFFICULTY), random, clock)
