@@ -11,6 +11,20 @@
 
 Versioning: `versionName` comes from the version input or tag. `versionCode` is the workflow run number, so it only goes up. If `release.yml` is ever renamed or recreated, its run numbers restart: add a fixed offset to `VERSION_CODE` above the last code on Play.
 
+## Automatic upload to Play internal testing
+
+When the `PLAY_SERVICE_ACCOUNT_JSON` secret is set, every published release (a `version` input or a `v*` tag) also uploads the AAB and mapping file to the **internal testing** track. Builds without a version, or signed with the debug key, are never uploaded.
+
+One-time setup:
+
+1. Google Cloud Console (console.cloud.google.com): create a project (or reuse one), then enable **Google Play Android Developer API** (APIs and services > Library).
+2. IAM and admin > Service accounts > Create service account, for example `play-upload`. No roles are needed here.
+3. Open the service account > Keys > Add key > Create new key > JSON. A `.json` file downloads. Treat it like a password.
+4. Play Console > Users and permissions > Invite new users: paste the service account email (`...@...iam.gserviceaccount.com`). Under **App permissions**, add MicroMind and allow **Release apps to testing tracks** (and View app information). Invite.
+5. GitHub: repo Settings > Secrets and variables > Actions > New secret `PLAY_SERVICE_ACCOUNT_JSON`, and paste the whole JSON file content. Then delete the downloaded file or store it in a password manager.
+
+Play only accepts API uploads after the app has a first bundle uploaded by hand, which is already done. Promoting a build from internal to closed testing or production stays a manual step in Play Console.
+
 ## Signing
 
 - Play App Signing is mandatory. On the first upload, let Google create and hold the app signing key.
