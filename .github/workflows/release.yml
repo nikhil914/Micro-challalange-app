@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write # Workload Identity Federation login to Google Cloud for the Play upload
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,7 +25,7 @@ jobs:
     timeout-minutes: 30
     env:
       VERSION_CODE: ${{ github.run_number }}
-      HAS_PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      HAS_PLAY_ACCESS: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' && vars.PLAY_SERVICE_ACCOUNT != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -105,13 +106,23 @@ jobs:
 
             Signed with: ${{ env.SIGNED_WITH }}.
 
-      # Sends the bundle to the Play internal testing track. Runs only for a published
-      # version and only when the PLAY_SERVICE_ACCOUNT_JSON secret is set (docs/play/RELEASING.md).
+      # Sends the bundle to the Play internal testing track. Runs only for a published version
+      # and only when the GCP_WORKLOAD_IDENTITY_PROVIDER and PLAY_SERVICE_ACCOUNT repository
+      # variables are set. No key is stored: GitHub signs in with Workload Identity Federation
+      # (setup in docs/play/RELEASING.md).
+      - name: Sign in to Google Cloud
+        id: gcp
+        if: env.RELEASE_TAG != '' && env.HAS_PLAY_ACCESS == 'true' && env.SIGNED_WITH == 'release key'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+
       - name: Upload to Play internal testing
-        if: env.RELEASE_TAG != '' && env.HAS_PLAY_KEY == 'true' && env.SIGNED_WITH == 'release key'
+        if: steps.gcp.outcome == 'success'
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJson: ${{ steps.gcp.outputs.credentials_file_path }}
           packageName: com.microchallenge.app
           releaseFiles: dist/MicroMind-${{ env.VERSION_NAME }}.aab
           mappingFile: dist/MicroMind-${{ env.VERSION_NAME }}-mapping.txt
