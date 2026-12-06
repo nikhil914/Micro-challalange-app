@@ -72,6 +72,16 @@ enum class ChallengeType(
     NEWCOMER("Newcomer", Skill.MEMORY, "Remember the cards. Each round one new card joins them: tap the newcomer."),
 
     // region batch 01 (new games of batch 01 go between these two lines)
+    GRID_FILL("Grid Fill", Skill.LOGIC, "Fill the grid so every row, column and box holds each number once.", Timing.UNTIMED),
+    ZERO_ONE("Zero One", Skill.LOGIC, "Fill with suns and moons. No three alike in a line, and every row and column is half and half.", Timing.UNTIMED),
+    CODE_CRACK("Code Crack", Skill.LOGIC, "Guess the hidden code. Gold pegs: right symbol, right spot. Silver pegs: right symbol, wrong spot.", Timing.UNTIMED),
+    JUG_POUR("Jug Pour", Skill.MATH, "Fill, empty and pour between jugs until one holds exactly the target amount.", Timing.UNTIMED),
+    KNIGHT_SWAP("Knight Swap", Skill.LOGIC, "Swap the light and dark knights. Knights move in an L: two squares one way, one square across.", Timing.UNTIMED),
+    PAINT_SPILL("Paint Spill", Skill.LOGIC, "Pick a colour to flood the board from the top-left corner. Fill it all in as few spills as you can.", Timing.UNTIMED),
+    NUMBER_SNAKE("Number Snake", Skill.LOGIC, "Fill the gaps so the numbers run 1, 2, 3... as one path of side-by-side squares.", Timing.UNTIMED),
+    SKYLINE("Skyline", Skill.LOGIC, "Place towers so every row and column has each height once. Edge clues count the towers you can see from there.", Timing.UNTIMED),
+    BOX_SPLIT("Box Split", Skill.LOGIC, "Split the grid into rectangles. Each one holds exactly one number, equal to its number of squares.", Timing.UNTIMED),
+    CROWN_ROWS("Crown Rows", Skill.LOGIC, "Place one crown in every row, column and colour zone. Crowns can't touch, not even at the corners.", Timing.UNTIMED),
     // endregion batch 01
 
     // region batch 02 (new games of batch 02 go between these two lines)
