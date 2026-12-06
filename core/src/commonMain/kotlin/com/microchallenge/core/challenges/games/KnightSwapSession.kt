@@ -166,60 +166,102 @@ class KnightSwapSession(
             when (b[it]) { LIGHT -> DARK; DARK -> LIGHT; else -> b[it] }
         }
 
-        private fun key(b: IntArray): Long = b.fold(0L) { acc, v -> acc * 4 + v }
+        /** Board packed 2 bits per square (square 0 in the lowest bits). */
+        private fun pack(b: IntArray): Long {
+            var k = 0L
+            for (i in b.indices.reversed()) k = (k shl 2) or b[i].toLong()
+            return k
+        }
 
-        private fun nextBoards(b: IntArray, w: Int, h: Int): List<IntArray> {
-            val out = mutableListOf<IntArray>()
-            for (i in b.indices) {
-                if (b[i] != LIGHT && b[i] != DARK) continue
-                for (j in jumps(i, w, h)) if (b[j] == EMPTY) {
-                    out.add(b.copyOf().also { it[j] = b[i]; it[i] = EMPTY })
+        private fun unpack(k: Long, cells: Int): IntArray = IntArray(cells) { ((k ushr (2 * it)) and 3L).toInt() }
+
+        /** Every board one knight move away from [k]. */
+        private inline fun forEachNext(k: Long, jumpTable: Array<IntArray>, action: (Long) -> Unit) {
+            for (i in jumpTable.indices) {
+                val piece = (k ushr (2 * i)) and 3L
+                if (piece != LIGHT.toLong() && piece != DARK.toLong()) continue
+                for (j in jumpTable[i]) {
+                    if ((k ushr (2 * j)) and 3L != EMPTY.toLong()) continue
+                    action((k and (3L shl (2 * i)).inv()) or (piece shl (2 * j)))
                 }
             }
-            return out
         }
+
+        private fun jumpTable(w: Int, h: Int) = Array(w * h) { jumps(it, w, h).toIntArray() }
 
         /** Shortest number of moves from [start] to [goal], or null if more than [limit] or impossible. */
         fun shortest(start: IntArray, goal: IntArray, open: BooleanArray, w: Int, h: Int, limit: Int): Int? {
-            val target = key(goal)
-            var frontier = listOf(start)
-            val seen = HashSet<Long>().apply { add(key(start)) }
-            if (key(start) == target) return 0
+            val table = jumpTable(w, h)
+            val target = pack(goal)
+            var frontier = LongArray(1).also { it[0] = pack(start) }
+            if (frontier[0] == target) return 0
+            val seen = LongSet()
+            seen.add(frontier[0])
             for (depth in 1..limit) {
-                val next = mutableListOf<IntArray>()
-                for (b in frontier) for (n in nextBoards(b, w, h)) {
-                    val k = key(n)
-                    if (k == target) return depth
-                    if (seen.add(k)) next.add(n)
+                var next = LongArray(64)
+                var count = 0
+                for (b in frontier) forEachNext(b, table) { n ->
+                    if (n == target) return depth
+                    if (seen.add(n)) {
+                        if (count == next.size) next = next.copyOf(count * 2)
+                        next[count++] = n
+                    }
                 }
-                if (next.isEmpty()) return null
-                frontier = next
+                if (count == 0) return null
+                frontier = next.copyOf(count)
             }
             return null
         }
 
         /** Boards on a shortest path from [start] to [goal] (both included), or null. */
         fun path(start: IntArray, goal: IntArray, open: BooleanArray, w: Int, h: Int): List<IntArray>? {
-            val target = key(goal)
-            val parent = HashMap<Long, IntArray?>()
-            parent[key(start)] = null
-            val boards = HashMap<Long, IntArray>()
-            boards[key(start)] = start
-            val queue = ArrayDeque(listOf(start))
+            val table = jumpTable(w, h)
+            val target = pack(goal)
+            val first = pack(start)
+            val parent = HashMap<Long, Long>()
+            parent[first] = first
+            val queue = ArrayDeque(listOf(first))
             while (queue.isNotEmpty()) {
                 val b = queue.removeFirst()
-                if (key(b) == target) {
+                if (b == target) {
                     val out = mutableListOf(b)
-                    var cur: IntArray? = parent[key(b)]
-                    while (cur != null) { out.add(cur); cur = parent[key(cur)] }
-                    return out.asReversed()
+                    var cur = b
+                    while (cur != first) { cur = parent.getValue(cur); out.add(cur) }
+                    return out.asReversed().map { unpack(it, start.size) }
                 }
-                for (n in nextBoards(b, w, h)) {
-                    val k = key(n)
-                    if (k !in parent) { parent[k] = b; boards[k] = n; queue.addLast(n) }
-                }
+                forEachNext(b, table) { n -> if (n !in parent) { parent[n] = b; queue.addLast(n) } }
             }
             return null
+        }
+    }
+
+    /** Small open-addressing hash set of non-negative longs (board keys), to keep searches fast. */
+    private class LongSet {
+        private var keys = LongArray(1024) { -1L }
+        private var count = 0
+
+        fun add(k: Long): Boolean {
+            if (count * 2 >= keys.size) grow()
+            var i = slot(k, keys.size)
+            while (true) {
+                val cur = keys[i]
+                if (cur == -1L) { keys[i] = k; count++; return true }
+                if (cur == k) return false
+                i = (i + 1) and (keys.size - 1)
+            }
+        }
+
+        private fun slot(k: Long, n: Int): Int {
+            var x = k * -0x61c8864680b583ebL
+            x = x xor (x ushr 29)
+            return (x.toInt()) and (n - 1)
+        }
+
+        private fun grow() {
+            val old = keys
+            keys = LongArray(old.size * 2) { -1L }
+            count = 0
+            for (k in old) if (k != -1L) add(k)
         }
     }
 }
