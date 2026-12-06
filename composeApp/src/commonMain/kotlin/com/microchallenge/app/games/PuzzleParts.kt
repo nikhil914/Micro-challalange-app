@@ -34,9 +34,12 @@ import com.microchallenge.core.challenges.UntimedPuzzle
  * Shared layout for untimed puzzles: a status line (moves against par, or a game's own
  * words), the square board filling the middle, and the game's controls under it. The host
  * adds the clock above and Hint / Give up below.
+ *
+ * Inline, so the board is rebuilt each time the screen recomposes (every frame). Puzzle
+ * sessions are plain objects, not Compose state, so a skipped board would show old moves.
  */
 @Composable
-fun PuzzleLayout(
+inline fun PuzzleLayout(
     puzzle: UntimedPuzzle,
     status: String,
     modifier: Modifier = Modifier,
@@ -60,7 +63,7 @@ fun PuzzleLayout(
         )
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            Box(Modifier.aspectRatio(boardAspect, matchHeightConstraintsFirst = true), content = board)
+            Box(Modifier.aspectRatio(boardAspect, matchHeightConstraintsFirst = true)) { board() }
         }
         Spacer(Modifier.height(10.dp))
         controls()
