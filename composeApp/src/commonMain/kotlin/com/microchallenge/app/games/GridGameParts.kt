@@ -140,9 +140,13 @@ fun ArtIcon(icon: Int, side: Dp, modifier: Modifier = Modifier, color: Color = G
     }
 }
 
-/** Short grid of tiles: [rows] x [columns], each cell filled by [cell], all with equal weights. */
+/**
+ * Short grid of tiles: [rows] x [columns], each cell filled by [cell], all with equal weights.
+ * Inline, so the cells are rebuilt whenever the calling screen recomposes: a cell lambda that
+ * only reads the session would otherwise be reused and skipped, and the tiles would go stale.
+ */
 @Composable
-fun TileGrid(
+inline fun TileGrid(
     rows: Int,
     columns: Int,
     modifier: Modifier = Modifier,

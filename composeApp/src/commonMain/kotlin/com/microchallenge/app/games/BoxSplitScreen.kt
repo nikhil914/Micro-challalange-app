@@ -37,6 +37,8 @@ fun BoxSplitScreen(session: BoxSplitSession, elapsedMs: Long, onInput: () -> Uni
     var dragTo by remember(session) { mutableIntStateOf(-1) }
     val input by rememberUpdatedState(onInput)
     val covered = session.boxes.sumOf { it.area }
+    // Changes on every draw, erase or hint, so the canvas below redraws (the session isn't Compose state).
+    val stamp = session.moves * 1000 + session.hintsUsed + session.boxes.size * 7
     fun cellAt(o: Offset, px: IntSize): Int {
         val side = minOf(px.width, px.height).toFloat()
         val c = (o.x / side * n).toInt()
@@ -77,6 +79,7 @@ fun BoxSplitScreen(session: BoxSplitSession, elapsedMs: Long, onInput: () -> Uni
                 },
         ) {
             Canvas(Modifier.fillMaxSize()) {
+                if (stamp < 0) return@Canvas
                 val cell = size.minDimension / n
                 for (i in 0 until n * n) {
                     drawRect(if ((i / n + i % n) % 2 == 0) Palette.Surface2 else Palette.Surface1,
