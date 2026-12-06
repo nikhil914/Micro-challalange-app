@@ -94,6 +94,7 @@ enum class ChallengeType(
     // endregion batch 04
 
     // region batch 05 (new games of batch 05 go between these two lines)
+    PIXEL_CLUES("Pixel Clues", Skill.LOGIC, "Number clues on each row and column give the runs of filled squares. Fill them in to reveal the picture.", Timing.UNTIMED),
     // endregion batch 05
 
     // region batch 06 (new games of batch 06 go between these two lines)
