@@ -43,7 +43,7 @@ class CrownRowsSession(
         while (made == null) {
             val cols = crownLayout(random) ?: continue
             val z = growZones(cols, random)
-            if (countSolutions(z, 2) == 1) made = z to cols
+            if (makeUnique(z, cols, random)) made = z to cols
         }
         zones = made.first
         answer = made.second
@@ -138,36 +138,77 @@ class CrownRowsSession(
         return z
     }
 
-    private fun neighbours(i: Int): List<Int> {
-        val r = i / size
-        val c = i % size
-        return buildList {
-            if (r > 0) add(i - size)
-            if (r < size - 1) add(i + size)
-            if (c > 0) add(i - 1)
-            if (c < size - 1) add(i + 1)
+    /**
+     * Repairs [z] until [cols] is its only answer: while another answer exists, one of its
+     * crowns that isn't in [cols] moves to a neighbouring zone (keeping every zone connected).
+     * Returns false if that gets stuck, so the caller draws a fresh board.
+     */
+    private fun makeUnique(z: IntArray, cols: IntArray, random: Random): Boolean {
+        val n = size
+        repeat(n * n * 4) {
+            val other = otherSolution(z, cols) ?: return true
+            val rows = (0 until n).filter { other[it] != cols[it] }.shuffled(random)
+            for (r in rows) {
+                val cell = r * n + other[r]
+                val options = neighbours(cell).map { z[it] }.filter { it != z[cell] }.distinct().shuffled(random)
+                val old = z[cell]
+                for (zone in options) {
+                    z[cell] = zone
+                    if (connected(z, old)) return@repeat
+                }
+                z[cell] = old
+            }
+            return false
         }
+        return otherSolution(z, cols) == null
     }
 
-    private fun countSolutions(z: IntArray, limit: Int): Int {
+    /** True when every square of [zone] is reachable from every other through the zone. */
+    private fun connected(z: IntArray, zone: Int): Boolean {
+        val cells = z.indices.filter { z[it] == zone }
+        if (cells.isEmpty()) return false
+        val seen = BooleanArray(z.size)
+        val stack = ArrayDeque(listOf(cells.first()))
+        seen[cells.first()] = true
+        var count = 1
+        while (stack.isNotEmpty()) {
+            val i = stack.removeLast()
+            for (nb in neighbours(i)) if (!seen[nb] && z[nb] == zone) { seen[nb] = true; count++; stack.addLast(nb) }
+        }
+        return count == cells.size
+    }
+
+    /** Some answer for zones [z] other than [cols], or null. */
+    private fun otherSolution(z: IntArray, cols: IntArray): IntArray? {
         val n = size
+        val pick = IntArray(n)
         val colUsed = BooleanArray(n)
         val zoneUsed = BooleanArray(n)
-        var count = 0
-        fun place(r: Int, prev: Int) {
-            if (count >= limit) return
-            if (r == n) { count++; return }
+        fun place(r: Int): Boolean {
+            if (r == n) return !pick.contentEquals(cols)
             for (c in 0 until n) {
                 if (colUsed[c] || zoneUsed[z[r * n + c]]) continue
-                if (r > 0 && abs(prev - c) <= 1) continue
-                colUsed[c] = true; zoneUsed[z[r * n + c]] = true
-                place(r + 1, c)
+                if (r > 0 && abs(pick[r - 1] - c) <= 1) continue
+                pick[r] = c; colUsed[c] = true; zoneUsed[z[r * n + c]] = true
+                if (place(r + 1)) return true
                 colUsed[c] = false; zoneUsed[z[r * n + c]] = false
-                if (count >= limit) return
             }
+            return false
         }
-        place(0, -10)
-        return count
+        return if (place(0)) pick.copyOf() else null
+    }
+
+    private fun neighbours(i: Int): List<Int> {
+        // Read the grid size first: inside buildList, `size` would mean the list's size.
+        val n = size
+        val r = i / n
+        val c = i % n
+        return buildList {
+            if (r > 0) add(i - n)
+            if (r < n - 1) add(i + n)
+            if (c > 0) add(i - 1)
+            if (c < n - 1) add(i + 1)
+        }
     }
 
     companion object {

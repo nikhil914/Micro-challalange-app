@@ -140,13 +140,15 @@ class NumberSnakeSession(
     override fun detailExtra(): String = "${size}x$size"
 
     private fun neighbours(i: Int): List<Int> {
-        val r = i / size
-        val c = i % size
+        // Read the grid size first: inside buildList, `size` would mean the list's size.
+        val n = size
+        val r = i / n
+        val c = i % n
         return buildList {
-            if (r > 0) add(i - size)
-            if (r < size - 1) add(i + size)
+            if (r > 0) add(i - n)
+            if (r < n - 1) add(i + n)
             if (c > 0) add(i - 1)
-            if (c < size - 1) add(i + 1)
+            if (c < n - 1) add(i + 1)
         }
     }
 
@@ -157,6 +159,7 @@ class NumberSnakeSession(
             if (random.nextBoolean()) path = path.asReversed().toList()
             val end = path.last()
             val options = neighbours(end).filter { it != path[path.size - 2] }
+            if (options.isEmpty()) return@repeat
             val nb = options[random.nextInt(options.size)]
             val k = path.indexOf(nb)
             path = path.subList(0, k + 1) + path.subList(k + 1, path.size).asReversed()
