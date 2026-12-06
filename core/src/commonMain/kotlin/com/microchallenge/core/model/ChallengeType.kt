@@ -97,6 +97,16 @@ enum class ChallengeType(
     // endregion batch 05
 
     // region batch 06 (new games of batch 06 go between these two lines)
+    LAMP_LIGHT("Lamp Light", Skill.LOGIC, "Place lamps that light their row and column up to a wall. Light every square, keep lamps out of each other's light, and match the wall numbers.", Timing.UNTIMED),
+    CAMP_SITE("Camp Site", Skill.LOGIC, "Pitch one tent beside each tree. Tents never touch, even at corners, and each row and column holds the number of tents shown.", Timing.UNTIMED),
+    FENCE_LOOP("Fence Loop", Skill.LOGIC, "Mark the squares inside one fenced field. Each number counts the fence sides around its square.", Timing.UNTIMED),
+    KNIGHT_TRAIL("Knight Trail", Skill.LOGIC, "Hop like a chess knight and land on every open square exactly once.", Timing.UNTIMED),
+    PEG_HOP("Peg Hop", Skill.LOGIC, "Jump pegs over each other into empty holes. Each jumped peg comes off. Leave only one.", Timing.UNTIMED),
+    SHAPE_FIT("Shape Fit", Skill.LOGIC, "Turn and place every piece so they fill the frame exactly.", Timing.UNTIMED),
+    SEA_AND_ISLES("Sea and Isles", Skill.LOGIC, "Shade the sea. Each island holds one number equal to its size, all sea joins up, and no 2x2 block is all sea.", Timing.UNTIMED),
+    SHADE_OUT("Shade Out", Skill.LOGIC, "Shade squares so no number repeats in a row or column. Shaded squares never touch, and the rest stay joined.", Timing.UNTIMED),
+    ICE_SLIDE("Ice Slide", Skill.LOGIC, "The puck slides until something stops it. Bring it to rest on the goal.", Timing.UNTIMED),
+    FAIR_SPLIT("Fair Split", Skill.MATH, "Paint every square for a team. Each team joins up and all teams add up to the same total.", Timing.UNTIMED),
     // endregion batch 06
 
     // region batch 07 (new games of batch 07 go between these two lines)
