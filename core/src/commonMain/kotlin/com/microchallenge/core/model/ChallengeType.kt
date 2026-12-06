@@ -95,6 +95,10 @@ enum class ChallengeType(
 
     // region batch 05 (new games of batch 05 go between these two lines)
     PIXEL_CLUES("Pixel Clues", Skill.LOGIC, "Number clues on each row and column give the runs of filled squares. Fill them in to reveal the picture.", Timing.UNTIMED),
+    ISLAND_BRIDGES("Island Bridges", Skill.LOGIC, "Link islands with 1 or 2 straight bridges so each has as many as its number. Bridges never cross, and all islands join up.", Timing.UNTIMED),
+    BEAM_BOUNCE("Beam Bounce", Skill.LOGIC, "Tap mirrors to turn them. Steer the light beam through every target.", Timing.UNTIMED),
+    SUM_CAGES("Sum Cages", Skill.MATH, "Each row and column holds 1 to N once, and the numbers in each cage add up to its sum.", Timing.UNTIMED),
+    GRIDLOCK_EXIT("Gridlock Exit", Skill.LOGIC, "Slide the blocks along their lanes to clear a path. Get the gold block out of the gap on the right.", Timing.UNTIMED),
     // endregion batch 05
 
     // region batch 06 (new games of batch 06 go between these two lines)
