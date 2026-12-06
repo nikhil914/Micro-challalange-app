@@ -58,32 +58,41 @@ private fun B6Number(value: Int, color: Color, big: Boolean = true) {
     Text("$value", fontFamily = AppFonts.display, fontWeight = FontWeight.Black, fontSize = if (big) 22.sp else 16.sp, color = color)
 }
 
-/** A square board of tappable tiles. */
+/**
+ * A square board of tappable tiles. Inline, and the cell drawing is keyed to [version] (a
+ * number that changes with every move or pick): sessions are plain objects, so without it
+ * Compose could reuse old cell drawings.
+ */
 @Composable
-private fun B6Board(
+private inline fun B6Board(
     n: Int,
+    version: Int,
     label: (Int) -> String,
     face: (Int) -> Color,
     edge: (Int) -> Color = { Palette.Outline },
     gap: Int = 4,
-    onTap: (Int) -> Unit,
-    content: @Composable BoxScope.(Int) -> Unit,
+    crossinline onTap: (Int) -> Unit,
+    crossinline content: @Composable BoxScope.(Int) -> Unit,
 ) {
     TileGrid(n, n, Modifier.fillMaxSize(), gap = gap.dp) { cell ->
         PressTile(label(cell), { onTap(cell) }, Modifier.fillMaxSize(), face = face(cell), edge = edge(cell), shape = RoundedCornerShape(8.dp)) {
-            content(cell)
+            if (version >= 0) content(cell)
         }
     }
 }
 
+/** Changes with every move, hint and pick, for [B6Board] and canvases. */
+private fun b6Version(moves: Int, hints: Int, extra: Int = 0) = moves * 1000 + hints * 10 + extra + 1
+
 @Composable
 fun LampLightScreen(session: LampLightSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, 0)
     val n = session.size
     val dark = (0 until n * n).count { !session.isWall(it) && !session.isLit(it) }
     PuzzleLayout(session, status = if (dark == 0) "All lit: check the rules" else "$dark squares still dark",
         controls = { PuzzleHint("Tap a white square for a lamp. Wall numbers count the lamps beside them.") }) {
         B6Board(
-            n,
+            n, version,
             label = { c ->
                 when {
                     session.isWall(c) -> "${b6Where(c, n)}, wall" + if (session.numberAt(c) >= 0) " needing ${session.numberAt(c)} lamps" else ""
@@ -109,6 +118,7 @@ fun LampLightScreen(session: LampLightSession, elapsedMs: Long, onInput: () -> U
 
 @Composable
 fun CampSiteScreen(session: CampSiteSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, 0)
     val n = session.size
     PuzzleLayout(session, status = "One tent beside each tree", boardAspect = (n + 1f) / (n + 1f),
         controls = { PuzzleHint("Tap a square to pitch a tent. Tents never touch, even at corners. Edge numbers count tents in that row or column.") }) {
@@ -116,7 +126,7 @@ fun CampSiteScreen(session: CampSiteSession, elapsedMs: Long, onInput: () -> Uni
             Row(Modifier.fillMaxWidth().weight(n.toFloat())) {
                 Box(Modifier.weight(n.toFloat()).fillMaxHeight()) {
                     B6Board(
-                        n,
+                        n, version,
                         label = { c ->
                             when {
                                 session.isTree(c) -> "${b6Where(c, n)}, tree"
@@ -162,12 +172,13 @@ private fun B6Count(want: Int, have: Int, where: String, modifier: Modifier) {
 
 @Composable
 fun FenceLoopScreen(session: FenceLoopSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, 0)
     val n = session.size
     val stamp = session.moves * 1000 + session.hintsUsed
     PuzzleLayout(session, status = "Mark the squares inside the fence",
         controls = { PuzzleHint("Numbers count fence sides around their square. One field, no holes.") }) {
         B6Board(
-            n, gap = 0,
+            n, version, gap = 0,
             label = { c -> "${b6Where(c, n)}, ${if (session.isMarked(c)) "inside" else "outside"}" + if (session.clueAt(c) >= 0) ", ${session.clueAt(c)} fence sides" else "" },
             face = { c -> if (session.isMarked(c)) Palette.Correct.copy(alpha = 0.3f) else Palette.Surface2 },
             edge = { Palette.Surface1 },
@@ -197,13 +208,14 @@ fun FenceLoopScreen(session: FenceLoopSession, elapsedMs: Long, onInput: () -> U
 
 @Composable
 fun KnightTrailScreen(session: KnightTrailSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, 0)
     val n = session.size
     val trail = session.trail
     val targets = session.targets().toSet()
     PuzzleLayout(session, status = if (targets.isEmpty() && !session.solved) "No hops left: tap the knight to step back" else "${trail.size} of ${session.openCount} squares",
         controls = { PuzzleHint("Hop two squares one way and one across. Tap the knight to step back.") }) {
         B6Board(
-            n,
+            n, version,
             label = { c ->
                 when {
                     !session.isOpen(c) -> "${b6Where(c, n)}, closed"
@@ -232,6 +244,7 @@ fun KnightTrailScreen(session: KnightTrailSession, elapsedMs: Long, onInput: () 
 
 @Composable
 fun PegHopScreen(session: PegHopSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, session.picked + 1)
     val n = session.size
     val landing = if (session.picked >= 0) session.jumpsFrom(session.picked).map { it.to }.toSet() else emptySet()
     PuzzleLayout(session, status = if (session.stuck) "No jumps left: undo" else "${session.pegCount} pegs left",
@@ -241,7 +254,7 @@ fun PegHopScreen(session: PegHopSession, elapsedMs: Long, onInput: () -> Unit) {
             }
         }) {
         B6Board(
-            n,
+            n, version,
             label = { c -> "${b6Where(c, n)}, " + when { c == session.picked -> "peg, picked"; session.hasPeg(c) -> "peg"; c in landing -> "empty, jump here"; else -> "empty" } },
             face = { Palette.Surface1 },
             edge = { c -> if (c in landing) Palette.Accent else Palette.Outline },
@@ -262,6 +275,7 @@ fun PegHopScreen(session: PegHopSession, elapsedMs: Long, onInput: () -> Unit) {
 
 @Composable
 fun ShapeFitScreen(session: ShapeFitSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, session.picked + 1)
     val n = session.size
     val left = session.pieces.count { it.at < 0 }
     PuzzleLayout(session, status = if (session.picked >= 0) "Tap where the dotted square goes" else "$left pieces left in the tray",
@@ -269,11 +283,13 @@ fun ShapeFitScreen(session: ShapeFitSession, elapsedMs: Long, onInput: () -> Uni
             Row(Modifier.fillMaxWidth().height(76.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 session.pieces.forEachIndexed { i, p ->
                     if (p.at < 0) {
-                        PressTile("Piece ${i + 1}, ${p.shape.size} squares${if (session.picked == i) ", picked" else ""}",
+                        // Read the shape here so a turn makes a new drawing (pieces are plain objects).
+                        val shape = p.shape
+                        PressTile("Piece ${i + 1}, ${shape.size} squares${if (session.picked == i) ", picked" else ""}",
                             { session.pick(i); onInput() }, Modifier.weight(1f).fillMaxHeight(),
                             face = if (session.picked == i) Palette.Surface3 else Palette.Surface2,
                             edge = if (session.picked == i) Palette.Text else Palette.Outline, shape = RoundedCornerShape(10.dp)) {
-                            B6Shape(p.shape, b6Colors[i % b6Colors.size])
+                            B6Shape(shape, b6Colors[i % b6Colors.size])
                         }
                     }
                 }
@@ -283,7 +299,7 @@ fun ShapeFitScreen(session: ShapeFitSession, elapsedMs: Long, onInput: () -> Uni
             }
         }) {
         B6Board(
-            n, gap = 2,
+            n, version, gap = 2,
             label = { c -> if (!session.inFrame(c)) "${b6Where(c, n)}, outside the frame" else session.pieceAt(c).let { "${b6Where(c, n)}, " + if (it >= 0) "piece ${it + 1}" else "empty" } },
             face = { c -> if (!session.inFrame(c)) Color.Transparent else session.pieceAt(c).let { if (it >= 0) b6Colors[it % b6Colors.size] else Palette.Surface2 } },
             edge = { c -> if (session.inFrame(c)) Palette.Outline else Color.Transparent },
@@ -310,11 +326,12 @@ private fun B6Shape(shape: List<Pair<Int, Int>>, color: Color) {
 
 @Composable
 fun SeaIslesScreen(session: SeaIslesSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, 0)
     val n = session.size
     PuzzleLayout(session, status = "Shade the sea around the islands",
         controls = { PuzzleHint("Each island holds one number, its size. Sea joins up, with no 2x2 block of sea.") }) {
         B6Board(
-            n,
+            n, version,
             label = { c -> "${b6Where(c, n)}, " + when { session.numberAt(c) > 0 -> "island of ${session.numberAt(c)}"; session.isMarked(c) -> "sea"; else -> "land" } },
             face = { c -> if (session.isMarked(c)) Palette.Primary.copy(alpha = 0.7f) else Palette.Surface2 },
             edge = { c -> if (session.inPool(c)) Palette.Wrong else Palette.Outline },
@@ -325,11 +342,12 @@ fun SeaIslesScreen(session: SeaIslesSession, elapsedMs: Long, onInput: () -> Uni
 
 @Composable
 fun ShadeOutScreen(session: ShadeOutSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, 0)
     val n = session.size
     PuzzleLayout(session, status = "Shade repeats out of each row and column",
         controls = { PuzzleHint("Shaded squares never touch side by side, and the rest stay joined.") }) {
         B6Board(
-            n,
+            n, version,
             label = { c -> "${b6Where(c, n)}, ${session.valueAt(c)}" + when { session.isMarked(c) -> ", shaded"; session.repeats(c) -> ", repeats"; else -> "" } },
             face = { c -> if (session.isMarked(c)) Palette.Night else Palette.Surface2 },
             edge = { c -> if (session.touching(c)) Palette.Wrong else Palette.Outline },
@@ -397,6 +415,7 @@ fun IceSlideScreen(session: IceSlideSession, elapsedMs: Long, onInput: () -> Uni
 
 @Composable
 fun FairSplitScreen(session: FairSplitSession, elapsedMs: Long, onInput: () -> Unit) {
+    val version = b6Version(session.moves, session.hintsUsed, 0)
     val n = session.size
     PuzzleLayout(session, status = "Every team adds up to ${session.target}",
         controls = {
@@ -414,7 +433,7 @@ fun FairSplitScreen(session: FairSplitSession, elapsedMs: Long, onInput: () -> U
             }
         }) {
         B6Board(
-            n,
+            n, version,
             label = { c -> "${b6Where(c, n)}, ${session.valueAt(c)}, " + session.teamAt(c).let { if (it < 0) "no team" else "team ${it + 1}" } + if (session.isAnchor(c)) ", fixed" else "" },
             face = { c -> session.teamAt(c).let { if (it < 0) Palette.Surface2 else b6Colors[it].copy(alpha = 0.55f) } },
             edge = { c -> if (session.isAnchor(c)) Palette.Text else Palette.Outline },
