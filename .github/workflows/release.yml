@@ -14,12 +14,17 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       VERSION_CODE: ${{ github.run_number }}
+      HAS_PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -99,3 +104,17 @@ jobs:
             - `MicroMind-${{ env.VERSION_NAME }}-mapping.txt`: R8 mapping for this build (upload it to Play Console with the bundle).
 
             Signed with: ${{ env.SIGNED_WITH }}.
+
+      # Sends the bundle to the Play internal testing track. Runs only for a published
+      # version and only when the PLAY_SERVICE_ACCOUNT_JSON secret is set (docs/play/RELEASING.md).
+      - name: Upload to Play internal testing
+        if: env.RELEASE_TAG != '' && env.HAS_PLAY_KEY == 'true' && env.SIGNED_WITH == 'release key'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.microchallenge.app
+          releaseFiles: dist/MicroMind-${{ env.VERSION_NAME }}.aab
+          mappingFile: dist/MicroMind-${{ env.VERSION_NAME }}-mapping.txt
+          track: internal
+          status: completed
+          releaseName: ${{ env.VERSION_NAME }}
