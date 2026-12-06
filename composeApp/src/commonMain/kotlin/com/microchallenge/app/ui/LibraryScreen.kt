@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
@@ -44,12 +45,15 @@ fun LibraryScreen(
     onGame: (ChallengeType) -> Unit,
 ) {
     val games = ChallengeType.entries.filter { filter == null || it.skill == filter }
+    // Timed games, shortest rounds first (stable, so each length keeps the usual order), then untimed puzzles.
+    val timed = games.filterNot { it.isUntimed }.sortedBy { it.durationMs }
+    val untimed = games.filter { it.isUntimed }
     val golds = ChallengeType.entries.count { Medal.forScore(bests[it] ?: 0) == Medal.GOLD }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Games", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                Text("${ChallengeType.entries.size} games, 10 or 30 seconds each",
+                Text("${ChallengeType.entries.size} games, timed or at your own pace",
                     style = MaterialTheme.typography.bodyMedium, color = Palette.TextDim)
             }
             MedalBadge(Medal.GOLD, size = 22.dp)
@@ -70,9 +74,32 @@ fun LibraryScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
-            itemsIndexed(games, key = { _, t -> t.name }) { i, t ->
-                GameCard(t, bests[t] ?: 0, plays[t] ?: 0, onClick = { onGame(t) }, modifier = Modifier.staggerIn(i))
+            if (timed.isNotEmpty()) {
+                item(key = "timed-header", span = { GridItemSpan(maxLineSpan) }) {
+                    LibrarySection("Timed", "${timed.size} games · 10 to 90 seconds")
+                }
+                itemsIndexed(timed, key = { _, t -> t.name }) { i, t ->
+                    GameCard(t, bests[t] ?: 0, plays[t] ?: 0, onClick = { onGame(t) }, modifier = Modifier.staggerIn(i))
+                }
+            }
+            if (untimed.isNotEmpty()) {
+                item(key = "untimed-header", span = { GridItemSpan(maxLineSpan) }) {
+                    LibrarySection("No time limit", "${untimed.size} puzzles · take as long as you like")
+                }
+                itemsIndexed(untimed, key = { _, t -> t.name }) { i, t ->
+                    GameCard(t, bests[t] ?: 0, plays[t] ?: 0, onClick = { onGame(t) },
+                        modifier = Modifier.staggerIn(timed.size + i))
+                }
             }
         }
+    }
+}
+
+/** Heading above one group of game cards. */
+@Composable
+private fun LibrarySection(title: String, subtitle: String) {
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Palette.TextDim)
     }
 }

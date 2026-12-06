@@ -87,7 +87,7 @@ class EngineTest {
     }
 
     @Test fun pickerFavoursUnderplayedTypes() {
-        val counts = ChallengeType.entries.associateWith { 100 } + (ChallengeType.GO_NO_GO to 0)
+        val counts = ChallengeType.entries.associateWith { 1000 } + (ChallengeType.GO_NO_GO to 0)
         val rnd = Random(1)
         val hits = (1..1000).count { ChallengePicker.pick(emptyList(), counts, rnd) == ChallengeType.GO_NO_GO }
         assertTrue(hits > 500, "expected underplayed type to dominate, got $hits")

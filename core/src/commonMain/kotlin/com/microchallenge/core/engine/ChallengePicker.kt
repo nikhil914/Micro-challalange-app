@@ -8,13 +8,14 @@ import kotlin.random.Random
  * - never repeats the last 2 types (variety)
  * - favours types played least (balanced skill coverage)
  * - [dailyType] gives every user the same challenge for a given day
+ * - both draw from timed games only: untimed puzzles are opened from the Games tab
  */
 object ChallengePicker {
     fun pick(
         recent: List<ChallengeType>,
         playCounts: Map<ChallengeType, Int>,
         random: Random,
-        enabled: List<ChallengeType> = ChallengeType.entries,
+        enabled: List<ChallengeType> = ChallengeType.timed,
     ): ChallengeType {
         require(enabled.isNotEmpty())
         val avoid = recent.takeLast(2).toSet()
@@ -31,7 +32,7 @@ object ChallengePicker {
     }
 
     /** Same type for everyone on a given epoch day. */
-    fun dailyType(epochDay: Long, enabled: List<ChallengeType> = ChallengeType.entries): ChallengeType =
+    fun dailyType(epochDay: Long, enabled: List<ChallengeType> = ChallengeType.timed): ChallengeType =
         enabled[Random(epochDay * 7919 + 17).nextInt(enabled.size)]
 
     /** Seed for the daily challenge's content, so all users get identical puzzles. */
