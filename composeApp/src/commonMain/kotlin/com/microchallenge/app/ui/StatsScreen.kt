@@ -103,6 +103,14 @@ fun StatsScreen(repo: ProgressRepository, streak: Int, today: Long, onSettings: 
                     StatTile("${streakState.best}", "Best streak")
                     StatTile("$golds", "Golds", color = Palette.Gold)
                 }
+                val skips = streakState.freezes
+                if (streak > 0 && skips > 0) {
+                    Text(
+                        "❄ $skips free skip day${if (skips == 1) "" else "s"} ready. Miss one day and your streak stays.",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.TextDim,
+                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    )
+                }
             }
         }
         item(key = "calendar") { StreakCalendar(playedDays, today, Modifier.staggerIn(1)) }

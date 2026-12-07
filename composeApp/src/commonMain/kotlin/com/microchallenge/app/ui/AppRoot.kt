@@ -70,8 +70,9 @@ fun AppRoot(state: AppState, vm: AppController) {
                     when (s) {
                         Screen.Home -> HomeScreen(
                             homeState(vm), onDaily = vm::openDaily, onQuickPlay = vm::newChallenge,
-                            onGame = vm::openGame, onSeeAll = vm::showLibrary,
+                            onGame = vm::openGame, onSeeAll = vm::showLibrary, onArchive = vm::openArchive,
                         )
+                        Screen.Archive -> ArchiveScreen(vm.archive(), onPlay = vm::openArchiveDaily, onBack = vm::goBack)
                         Screen.Library -> LibraryScreen(
                             bests = ChallengeType.entries.associateWith { vm.repo.best(it) },
                             plays = vm.repo.playCounts(),
