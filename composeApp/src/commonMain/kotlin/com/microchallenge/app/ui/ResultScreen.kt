@@ -92,7 +92,14 @@ private fun verdict(score: Int) = when {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onHome: () -> Unit) {
+fun ResultScreen(
+    r: Screen.Result,
+    onAgain: () -> Unit,
+    onRetry: () -> Unit,
+    onHome: () -> Unit,
+    /** Spoiler-free Daily card; null for a normal play. */
+    dailyShare: String? = null,
+) {
     val res = r.result
     val style = res.type.skill.style()
     val reduce = LocalReduceMotion.current
@@ -206,7 +213,7 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SoftButton("Retry", guarded(onRetry), Modifier.weight(1f))
                 SoftButton("Share", guarded {
-                    share.shareText("I scored ${res.score} in ${res.type.title} on MicroMind. Can you beat it?")
+                    share.shareText(dailyShare ?: "I scored ${res.score} in ${res.type.title} on MicroMind. Can you beat it?")
                 }, Modifier.weight(1f))
             }
         }
