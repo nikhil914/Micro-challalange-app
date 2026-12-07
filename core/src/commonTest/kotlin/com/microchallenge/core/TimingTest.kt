@@ -40,12 +40,17 @@ class TimingTest {
         assertEquals("30s", ChallengeType.LIGHTS_OUT.timeLabel)
     }
 
-    @Test fun pickersNeverChooseUntimedPuzzles() {
+    @Test fun quickPickNeverChoosesUntimedPuzzles() {
         assertTrue(ChallengeType.timed.none { it.isUntimed })
         repeat(300) { seed ->
             assertFalse(ChallengePicker.pick(emptyList(), emptyMap(), Random(seed)).isUntimed)
-            assertFalse(ChallengePicker.dailyType(20_000L + seed).isUntimed)
         }
+    }
+
+    @Test fun dailyIncludesUntimedPuzzles() {
+        val days = (20_000L until 20_400L).map { ChallengePicker.dailyType(it) }
+        assertTrue(days.any { it.isUntimed })
+        assertTrue(days.any { !it.isUntimed })
     }
 
     @Test fun perfectSolveScoresHigh() {
