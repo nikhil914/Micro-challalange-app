@@ -19,6 +19,16 @@ class MainActivity : ComponentActivity() {
         setContent { App(services) }
     }
 
+    override fun onResume() {
+        super.onResume()
+        (application as MicroMindApplication).review.activity = this
+    }
+
+    override fun onPause() {
+        (application as MicroMindApplication).review.activity = null
+        super.onPause()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)

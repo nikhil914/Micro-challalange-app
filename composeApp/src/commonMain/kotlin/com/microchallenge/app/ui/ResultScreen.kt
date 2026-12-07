@@ -71,6 +71,7 @@ import com.microchallenge.app.ui.design.Shapes
 import com.microchallenge.app.ui.design.SoftButton
 import com.microchallenge.app.ui.design.StarRow
 import com.microchallenge.app.ui.design.StatTile
+import com.microchallenge.app.platform.LocalReviewPrompt
 import com.microchallenge.app.platform.LocalShareSheet
 import com.microchallenge.app.platform.LocalSound
 import com.microchallenge.app.platform.Sfx
@@ -81,6 +82,9 @@ import kotlinx.coroutines.delay
 
 /** Taps on the results are ignored for this long after they appear. */
 private const val ARM_DELAY_MS = 400L
+
+/** The store review card waits for the score count-up to finish. */
+private const val REVIEW_DELAY_MS = 1_800L
 
 private fun verdict(score: Int) = when {
     score >= 900 -> "UNREAL"
@@ -105,6 +109,7 @@ fun ResultScreen(
     val reduce = LocalReduceMotion.current
     val haptics = LocalHapticFeedback.current
     val share = LocalShareSheet.current
+    val review = LocalReviewPrompt.current
     val sound = LocalSound.current
 
     // A short pause with an upbeat line comes first, so fast taps from the game can't skip the results.
@@ -131,6 +136,8 @@ fun ResultScreen(
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         sound.play(Sfx.Finish)
     }
+    // After a good win (see ReviewGate), once the score has landed. No question of our own first.
+    LaunchedEffect(r) { if (r.askReview) { delay(REVIEW_DELAY_MS); review.request() } }
     val celebrate = (r.isBest && r.previousBest > 0) || r.rankedUp || r.streakMilestone > 0
     var showRankUp by remember(r) { mutableStateOf(false) }
     LaunchedEffect(r) { if (r.rankedUp) { delay(1_300); showRankUp = true } }
