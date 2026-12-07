@@ -25,7 +25,9 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
 import com.microchallenge.app.ui.design.GlowBackground
 import com.microchallenge.app.ui.design.Palette
+import com.microchallenge.app.ui.design.starsFor
 import com.microchallenge.app.ui.design.style
+import com.microchallenge.core.engine.DailyShare
 import com.microchallenge.core.engine.Progression
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.shell.AppController
@@ -70,8 +72,9 @@ fun AppRoot(state: AppState, vm: AppController) {
                     when (s) {
                         Screen.Home -> HomeScreen(
                             homeState(vm), onDaily = vm::openDaily, onQuickPlay = vm::newChallenge,
-                            onGame = vm::openGame, onSeeAll = vm::showLibrary,
+                            onGame = vm::openGame, onSeeAll = vm::showLibrary, onArchive = vm::openArchive,
                         )
+                        Screen.Archive -> ArchiveScreen(vm.archive(), onPlay = vm::openArchiveDaily, onBack = vm::goBack)
                         Screen.Library -> LibraryScreen(
                             bests = ChallengeType.entries.associateWith { vm.repo.best(it) },
                             plays = vm.repo.playCounts(),
@@ -85,7 +88,10 @@ fun AppRoot(state: AppState, vm: AppController) {
                             ChallengeHost(s, onFinished = vm::finish)
                         }
                         is Screen.Result -> Box(Modifier.padding(16.dp)) {
-                            ResultScreen(s, onAgain = vm::newChallenge, onRetry = vm::retry, onHome = vm::goBack)
+                            ResultScreen(
+                                s, onAgain = vm::newChallenge, onRetry = vm::retry, onHome = vm::goBack,
+                                dailyShare = if (s.isDaily) dailyShare(vm, s.result.score) else null,
+                            )
                         }
                         Screen.Stats -> StatsScreen(vm.repo, vm.streakNow(), vm.today(), onSettings = vm::showSettings)
                         Screen.Settings -> SettingsScreen(
@@ -125,7 +131,11 @@ private fun homeState(vm: AppController): HomeState {
         dailyGoal = AppController.DAILY_GOAL,
         dailyType = vm.dailyType(),
         dailyScore = vm.repo.dailyScore(today),
+        dailyShare = vm.repo.dailyScore(today)?.let { dailyShare(vm, it) },
         recent = vm.recentGames(),
         bests = ChallengeType.entries.associateWith { vm.repo.best(it) },
     )
 }
+
+private fun dailyShare(vm: AppController, score: Int): String =
+    DailyShare.text(vm.today(), score, starsFor(score), vm.streakNow())

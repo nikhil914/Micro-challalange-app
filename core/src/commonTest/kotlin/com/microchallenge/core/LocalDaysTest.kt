@@ -29,4 +29,9 @@ class LocalDaysTest {
         assertEquals("Resets in 12m", LocalDays.resetLabel(12 * 60_000L))
         assertEquals("Resets in 0m", LocalDays.resetLabel(-5))
     }
+
+    @Test fun shortLabelNamesTheDay() {
+        assertEquals("Mon 7 Dec", LocalDays.shortLabel(LocalDate(2026, 12, 7).toEpochDays()))
+        assertEquals("Thu 1 Jan", LocalDays.shortLabel(0))
+    }
 }

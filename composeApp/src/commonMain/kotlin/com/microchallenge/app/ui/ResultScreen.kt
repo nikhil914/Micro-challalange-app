@@ -92,7 +92,14 @@ private fun verdict(score: Int) = when {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onHome: () -> Unit) {
+fun ResultScreen(
+    r: Screen.Result,
+    onAgain: () -> Unit,
+    onRetry: () -> Unit,
+    onHome: () -> Unit,
+    /** Spoiler-free Daily card; null for a normal play. */
+    dailyShare: String? = null,
+) {
     val res = r.result
     val style = res.type.skill.style()
     val reduce = LocalReduceMotion.current
@@ -134,7 +141,7 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
                 RoundIconButton("✕", "Home", guarded(onHome))
                 Spacer(Modifier.weight(1f))
                 if (r.isDaily) {
-                    Text("DAILY DONE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
+                    Text(if (r.archiveDay == null) "DAILY DONE" else "PAST DAILY DONE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
                         color = Palette.Xp, modifier = Modifier.clip(Shapes.pill).background(Palette.Xp.copy(alpha = 0.15f))
                             .padding(horizontal = 12.dp, vertical = 6.dp))
                 }
@@ -194,7 +201,8 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
                     })
                 }
                 if (r.isDaily) {
-                    Text("Daily challenge complete. A new one unlocks at midnight.",
+                    Text(if (r.archiveDay == null) "Daily challenge complete. A new one unlocks at midnight."
+                        else "Saved to your past dailies.",
                         style = MaterialTheme.typography.bodyMedium, color = Palette.TextDim,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
                 }
@@ -205,7 +213,7 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 SoftButton("Retry", guarded(onRetry), Modifier.weight(1f))
                 SoftButton("Share", guarded {
-                    share.shareText("I scored ${res.score} in ${res.type.title} on MicroMind. Can you beat it?")
+                    share.shareText(dailyShare ?: "I scored ${res.score} in ${res.type.title} on MicroMind. Can you beat it?")
                 }, Modifier.weight(1f))
             }
         }

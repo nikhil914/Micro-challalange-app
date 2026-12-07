@@ -2,9 +2,9 @@
 
 ## Build
 
-1. Merge everything for the release into `main`.
+1. Merge everything for the release into `main`, including a `## <version>` section in `CHANGELOG.md` that says what changed for players. Name new games and features; never just "bug fixes". Keep it under 500 characters, because the same text becomes Play's "What's new". The workflow stops if the section is missing or too long (check with `tools/release-notes.sh <version> /tmp/notes`).
 2. Run the **Release** workflow (Actions > Release > Run workflow) with `version`, for example `1.0.0`. Or push a tag `v1.0.0`.
-3. It runs core tests and release lint, then builds a signed APK and AAB. It publishes a GitHub release with:
+3. It runs core tests and release lint, then builds a signed APK and AAB. It publishes a GitHub release with the CHANGELOG notes and:
    - `MicroMind-<version>.aab`: upload this to Play.
    - `MicroMind-<version>-mapping.txt`: upload it to Play with the bundle (App bundle explorer > Downloads > ReTrace mapping file), so crash traces are readable.
    - `MicroMind-<version>.apk`: for sideloading and testers outside Play.
