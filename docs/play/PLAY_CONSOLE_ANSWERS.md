@@ -25,5 +25,5 @@ Play Console > Monitor and improve > Policy and programs > App content. Answer e
 ## Reviewer notes (App access > Instructions, optional)
 
 ```
-No account or login is needed. Open the app and tap "Quick play" or "Play daily" to start a 10-second challenge. All 53 games are in the Games tab. Settings is on the Progress tab (gear icon). The app works fully offline and has no in-app purchases or ads.
+No account or login is needed. Open the app and tap "Quick play" or "Play daily" to start a challenge. All 153 games are in the Games tab. Settings is on the Progress tab (gear icon). The app works fully offline and has no in-app purchases or ads.
 ```
