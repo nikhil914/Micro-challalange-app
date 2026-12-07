@@ -24,9 +24,12 @@ fun GridFillScreen(session: GridFillSession, elapsedMs: Long, onInput: () -> Uni
     }
 }
 
-/** The tappable number grid shared by Grid Fill and Skyline. [shade] tints alternate boxes. */
+/**
+ * The tappable number grid shared by Grid Fill and Skyline. [shade] tints alternate boxes.
+ * Inline so it redraws with the screen (see [TileGrid]).
+ */
 @Composable
-fun NumberFillGrid(session: NumberFillSession, onInput: () -> Unit, shade: (Int) -> Boolean = { false }) {
+inline fun NumberFillGrid(session: NumberFillSession, noinline onInput: () -> Unit, shade: (Int) -> Boolean = { false }) {
     val n = session.size
     TileGrid(n, n, Modifier.fillMaxSize(), gap = if (n > 5) 4.dp else 6.dp) { cell ->
         val v = session.valueAt(cell)
