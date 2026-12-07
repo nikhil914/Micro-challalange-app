@@ -163,6 +163,16 @@ enum class ChallengeType(
     // endregion batch 07
 
     // region batch 08 (new games of batch 08 go between these two lines)
+    ORBIT_HOP("Orbit Hop", Skill.SPEED, "Tap to leap from one spinning planet to the next. Time the jump so you land, not drift into space.", Timing.LONG),
+    COMET_WEAVE("Comet Weave", Skill.SPEED, "Hold to bend your comet toward the nearest gravity well. Grab stardust and keep off the wells.", Timing.LONG),
+    PENDULUM_DROP("Pendulum Drop", Skill.SPEED, "Cargo swings from a crane. Let go to land it on the boats sailing past.", Timing.LONG),
+    KEEP_UP("Keep Up", Skill.ATTENTION, "Tap the balls to bounce them back up. More balls join as you go.", Timing.LONG),
+    RIPPLE_POND("Ripple Pond", Skill.LOGIC, "Tap the water to send ripples that push drifting leaves onto the lily pads.", Timing.LONG),
+    MAGNET_RUN("Magnet Run", Skill.SPEED, "Flip the magnet between pull and push to steer the steel ball through each gap.", Timing.LONG),
+    THERMAL_GLIDE("Thermal Glide", Skill.SPEED, "Hold to rise on warm air, let go to dive. Collect feathers and dodge the storm clouds.", Timing.LONG),
+    SPIN_LOCK("Spin Lock", Skill.SPEED, "The lock's rings spin. Tap as each notch passes the pin to open it.", Timing.LONG),
+    SPARK_CHAIN("Spark Chain", Skill.LOGIC, "One spark per field. Pick the place and moment that sets off the longest chain of orbs.", Timing.LONG),
+    ROPE_SWING("Rope Swing", Skill.SPEED, "Tap to grab the nearest anchor and swing. Tap again to let go and fly to the next.", Timing.EXTENDED),
     // endregion batch 08
 
     // region batch 09 (new games of batch 09 go between these two lines)
