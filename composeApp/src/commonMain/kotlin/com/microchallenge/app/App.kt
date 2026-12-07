@@ -16,6 +16,7 @@ import com.microchallenge.app.platform.GatedSound
 import com.microchallenge.app.platform.HapticFeedbackBridge
 import com.microchallenge.app.platform.LaunchAction
 import com.microchallenge.app.platform.LocalHaptics
+import com.microchallenge.app.platform.LocalReviewPrompt
 import com.microchallenge.app.platform.LocalShareSheet
 import com.microchallenge.app.platform.LocalSound
 import com.microchallenge.app.platform.PlatformServices
@@ -80,6 +81,7 @@ fun App(services: PlatformServices) {
         LocalHapticFeedback provides hapticFeedback,
         LocalSound provides sound,
         LocalShareSheet provides services.share,
+        LocalReviewPrompt provides services.review,
     ) {
         MicroMindTheme(reduceMotion = state.settings.reduceMotion) {
             AppRoot(state, controller)

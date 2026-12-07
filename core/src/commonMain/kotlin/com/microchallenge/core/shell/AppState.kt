@@ -44,6 +44,8 @@ sealed interface Screen {
         val combo: Int,
         /** Streak length just reached if it is a milestone (3, 7, 14...), else 0. */
         val streakMilestone: Int = 0,
+        /** Ask the OS for its store review card once the results are shown (once per install). */
+        val askReview: Boolean = false,
     ) : Screen
     /** Progress tab. */
     data object Stats : Screen

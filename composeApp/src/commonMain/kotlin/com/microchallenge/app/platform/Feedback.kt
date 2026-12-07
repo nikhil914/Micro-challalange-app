@@ -64,6 +64,14 @@ fun interface ShareSheet {
     fun shareText(text: String)
 }
 
+/**
+ * The store's own rating card. Android: Play In-App Review. iOS: SKStoreReviewController.
+ * The OS rations it and may show nothing, so callers never wait on it or explain it.
+ */
+fun interface ReviewPrompt {
+    fun request()
+}
+
 /** Haptics that respect the user's setting, read at the time of each call. */
 class GatedHaptics(private val engine: HapticEngine, private val enabled: () -> Boolean) : HapticEngine {
     override fun perform(haptic: Haptic) {

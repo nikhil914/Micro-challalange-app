@@ -27,6 +27,10 @@ This information never leaves your device through the app. I cannot see it.
 
 If you have turned on device backup (Google backup on Android, iCloud backup on iOS), your phone's operating system may include MicroMind's progress in that backup, so it comes back when you restore or move to a new phone. Google or Apple handles these backups under their own privacy policies and your account settings. MicroMind does not send anything to me.
 
+## Ratings
+
+After a good result the app may ask Google Play (or the App Store on iPhone) to show its own rating card, at most once. If you rate the app, the rating goes from the store app to the store, under your store account. MicroMind never sees it.
+
 ## Sharing results
 
 When you tap Share, the app opens your phone's share sheet with a short text about your result. Nothing is sent unless you choose an app and send it yourself. What happens next is up to the app you chose.

@@ -53,6 +53,8 @@ kotlin {
 dependencies {
     implementation(project(":composeApp"))
     implementation(libs.androidx.activity.compose)
+    // Play In-App Review: the rating card is Play's own UI; the app never sees the rating.
+    implementation(libs.play.review)
     // Compose runtime/UI come from composeApp (Compose Multiplatform maps to androidx.compose on Android).
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)

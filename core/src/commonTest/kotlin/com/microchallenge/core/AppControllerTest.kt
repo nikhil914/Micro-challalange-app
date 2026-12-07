@@ -1,6 +1,7 @@
 package com.microchallenge.core
 
 import com.microchallenge.core.engine.FakeClock
+import com.microchallenge.core.engine.ReviewGate
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.model.Skill
 import com.microchallenge.core.shell.AppController
@@ -129,5 +130,15 @@ class AppControllerTest {
         assertTrue(again.reduceMotion)
         assertTrue(again.soundOn)
         assertFalse(again.autoStartOnOpen)
+    }
+
+    @Test fun reviewIsNotAskedForAnIdleRoundAndSurvivesReset() {
+        val c = controller()
+        repeat(ReviewGate.MIN_PLAYS + 2) { c.openGame(ChallengeType.MATH_SPRINT); c.start(); clock.advance(10_000); c.finish() }
+        assertFalse(assertIs<Screen.Result>(c.state.value.screen).askReview)
+
+        store.putBoolean("review_asked", true)
+        c.resetProgress()
+        assertTrue(store.getBoolean("review_asked", false))
     }
 }

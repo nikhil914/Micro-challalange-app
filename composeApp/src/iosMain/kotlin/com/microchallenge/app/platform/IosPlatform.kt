@@ -51,6 +51,7 @@ val iosPlatformServices: PlatformServices by lazy {
         haptics = IosHaptics(),
         sound = IosSound(),
         share = IosShareSheet(),
+        review = IosReviewPrompt(),
         chrome = IosSystemChrome,
     )
 }
