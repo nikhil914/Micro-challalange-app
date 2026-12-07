@@ -71,6 +71,16 @@ class AppController(
 
     fun dailyType(): ChallengeType = ChallengePicker.dailyType(today())
 
+    /** Past Dailies, newest first, from yesterday back [ARCHIVE_DAYS] days. */
+    fun archive(): List<ArchiveEntry> {
+        val day = today()
+        val scores = repo.dailyScores()
+        return (1..ARCHIVE_DAYS).map { back ->
+            val d = day - back
+            ArchiveEntry(d, ChallengePicker.dailyType(d), scores[d])
+        }
+    }
+
     /** Last games played, newest first, without repeats. */
     fun recentGames(): List<ChallengeType> = repo.recentTypes().asReversed().distinct()
 
@@ -110,11 +120,12 @@ class AppController(
 
     /** Leave an intro or result and go back to the tab the user came from. */
     fun goBack() {
-        when (screen) {
+        when (val screen = screen) {
             Screen.Settings -> showTab(Tab.PROGRESS)
-            Screen.Library, Screen.Stats -> showTab(Tab.PLAY)
+            Screen.Library, Screen.Stats, Screen.Archive -> showTab(Tab.PLAY)
+            is Screen.Intro -> if (screen.archiveDay != null) openArchive() else showTab(_state.value.tab)
+            is Screen.Result -> if (screen.archiveDay != null) openArchive() else showTab(_state.value.tab)
             is Screen.Playing, Screen.Home -> Unit
-            else -> showTab(_state.value.tab)
         }
     }
 
@@ -132,6 +143,15 @@ class AppController(
         setScreen(Screen.Intro(type, DAILY_DIFFICULTY, isDaily = true))
     }
 
+    fun openArchive() = setScreen(Screen.Archive)
+
+    /** Play a missed Daily from the archive: same game, puzzle and level everyone had that day. */
+    fun openArchiveDaily(day: Long) {
+        val today = today()
+        if (day >= today || day < today - ARCHIVE_DAYS || day in repo.dailyScores()) return
+        setScreen(Screen.Intro(ChallengePicker.dailyType(day), DAILY_DIFFICULTY, isDaily = true, archiveDay = day))
+    }
+
     fun showStats() = showTab(Tab.PROGRESS)
 
     fun showSettings() = setScreen(Screen.Settings)
@@ -141,10 +161,10 @@ class AppController(
     fun start() {
         val intro = screen as? Screen.Intro ?: return
         playClock = PausableClock(clock)
-        val sessionRandom = if (intro.isDaily) Random(ChallengePicker.dailySeed(today())) else random
+        val sessionRandom = if (intro.isDaily) Random(ChallengePicker.dailySeed(intro.archiveDay ?: today())) else random
         val session = ChallengeRegistry.create(intro.type, intro.difficulty, sessionRandom, playClock)
         val countdown = Countdown(playClock, session.type.durationMs).also { it.start() }
-        setScreen(Screen.Playing(session, countdown, intro.isDaily))
+        setScreen(Screen.Playing(session, countdown, intro.isDaily, intro.archiveDay))
     }
 
     /** Called by the host when time is up or the session completes early. */
@@ -154,7 +174,7 @@ class AppController(
         val prevBest = repo.best(result.type)
         val prevRank = Progression.rankFor(repo.xp())
         val streakBefore = streakNow()
-        val isBest = repo.record(result, today(), playing.isDaily)
+        val isBest = repo.record(result, today(), playing.isDaily && playing.archiveDay == null, playing.archiveDay)
         val xp = repo.xp()
         val rank = Progression.rankFor(xp)
         val streakAfter = streakNow()
@@ -164,6 +184,7 @@ class AppController(
                 xpGain = repo.lastXpGain, xpTotal = xp, rank = rank,
                 rankedUp = rank.ordinal > prevRank.ordinal, combo = repo.combo(),
                 streakMilestone = if (streakAfter > streakBefore && streakAfter in STREAK_MILESTONES) streakAfter else 0,
+                archiveDay = playing.archiveDay,
             ),
         )
     }
@@ -212,7 +233,7 @@ class AppController(
         backgroundedAtMs = -1L
         when (screen) {
             is Screen.Playing -> playClock.resume()
-            is Screen.Result, Screen.Stats, Screen.Settings, Screen.Library, Screen.Home ->
+            is Screen.Result, Screen.Stats, Screen.Settings, Screen.Library, Screen.Home, Screen.Archive ->
                 if (away >= REOPEN_THRESHOLD_MS) {
                     if (settings.autoStartOnOpen) newChallenge() else showTab(Tab.PLAY)
                 }
@@ -225,6 +246,8 @@ class AppController(
         const val REOPEN_THRESHOLD_MS = 30_000L
         /** Rounds per day that fill the daily goal ring on the Play tab. */
         const val DAILY_GOAL = 3
+        /** How far back the Daily archive goes. */
+        const val ARCHIVE_DAYS = 30
         val STREAK_MILESTONES = setOf(3, 7, 14, 30, 50, 100, 200, 365)
         private const val K_HAPTICS = "setting_haptics"
         private const val K_REDUCE_MOTION = "setting_reduce_motion"

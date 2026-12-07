@@ -70,12 +70,25 @@ class EngineTest {
     @Test fun streakFreezeCoversOneMissedDay() {
         var s = StreakState()
         for (d in 1L..7L) s = StreakTracker.onPlay(s, d)
-        assertEquals(1, s.freezes)
+        assertEquals(2, s.freezes) // the free skip day plus one earned at 7 days
         assertEquals(7, StreakTracker.displayed(s, 9)) // missed day 8, freeze pending
         s = StreakTracker.onPlay(s, 9)
         assertEquals(8, s.current)
-        assertEquals(0, s.freezes)
+        assertEquals(1, s.freezes)
         assertEquals(0, StreakTracker.displayed(s, 12))
+    }
+
+    @Test fun everyStreakStartsWithAFreeSkipDay() {
+        var s = StreakTracker.onPlay(StreakState(), 1)
+        assertEquals(1, s.freezes)
+        s = StreakTracker.onPlay(s, 2)
+        assertEquals(2, StreakTracker.displayed(s, 4)) // missed day 3: covered
+        s = StreakTracker.onPlay(s, 4)
+        assertEquals(3, s.current)
+        assertEquals(0, s.freezes)
+        s = StreakTracker.onPlay(s, 6) // missed day 5 with nothing left: new streak, new skip day
+        assertEquals(1, s.current)
+        assertEquals(1, s.freezes)
     }
 
     @Test fun pickerAvoidsLastTwoTypes() {

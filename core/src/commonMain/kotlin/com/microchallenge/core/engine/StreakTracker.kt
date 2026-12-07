@@ -4,8 +4,9 @@ package com.microchallenge.core.engine
  * Day-based streak using epoch-day numbers (days since 1970-01-01 in the
  * user's local zone; the caller converts). Pure logic, easy to test.
  *
- * One "streak freeze" is earned every 7 days of streak and is used
- * automatically to cover a single missed day. Gentle, not punishing.
+ * A "free skip day" (stored as a freeze) covers a single missed day and is used
+ * automatically. Every streak starts with one, and one more is earned every 7 days,
+ * up to [MAX_FREEZES]. Gentle, not punishing.
  */
 data class StreakState(
     val current: Int = 0,
@@ -25,7 +26,7 @@ object StreakTracker {
             gap == 1L -> state.current + 1
             gap == 2L && freezes > 0 -> { freezes--; state.current + 1 }
             gap < 0L -> return state // clock went backwards; ignore
-            else -> 1
+            else -> { freezes = maxOf(freezes, 1); 1 }
         }
         if (current > 0 && current % 7 == 0) freezes = (freezes + 1).coerceAtMost(MAX_FREEZES)
         return StreakState(current, maxOf(state.best, current), today, freezes)
