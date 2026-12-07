@@ -6,11 +6,13 @@ Rules: no health or "brain improvement" claims, no ranking words ("best", "#1"),
 
 ## Text
 
-**App name** (26 of 30 characters)
+**App name** (29 of 30 characters)
 
 ```
-MicroMind: 10-Second Games
+MicroMind: Brain Puzzle Games
 ```
+
+Brand first, then the words people type into Play search ("brain games", "puzzle games"). The launcher label on the phone stays "MicroMind". Keep the suffix descriptive only: no "best", "#1", "IQ" or "training" claims.
 
 **Short description** (77 of 80 characters)
 
