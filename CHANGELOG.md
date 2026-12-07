@@ -2,6 +2,11 @@
 
 What changed in each MicroMind release, written for players. The Release workflow copies the section for the version it builds into the GitHub release and into Google Play's "What's new" (500 characters at most), so add a section before every release. Plain bullets, no links or code.
 
+## 0.9.1
+
+- Fixes a crash when opening the app in 0.9.0
+- Past dailies, a free skip day for streaks and a shareable Daily card, all from 0.9.0
+
 ## 0.9.0
 
 - Past dailies: missed a Daily? Play any of the last 30 from the Play tab. Your first try is the score that counts
