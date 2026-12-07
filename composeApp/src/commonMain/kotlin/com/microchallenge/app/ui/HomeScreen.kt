@@ -2,6 +2,7 @@ package com.microchallenge.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,6 +79,7 @@ fun HomeScreen(
     onQuickPlay: () -> Unit,
     onGame: (ChallengeType) -> Unit,
     onSeeAll: (Skill?) -> Unit,
+    onArchive: () -> Unit,
 ) {
     val skillRows = Skill.entries.map { s -> s to ChallengeType.entries.filter { it.skill == s } }.filter { it.second.isNotEmpty() }
     LazyColumn(
@@ -85,7 +87,16 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
     ) {
         item(key = "header") { Header(state, Modifier.staggerIn(0)) }
-        item(key = "daily") { DailyHero(state, onDaily, Modifier.padding(top = 16.dp).staggerIn(1)) }
+        item(key = "daily") {
+            Column(Modifier.padding(top = 16.dp).staggerIn(1)) {
+                DailyHero(state, onDaily)
+                Text(
+                    "Past dailies  ›", style = MaterialTheme.typography.labelLarge, color = Palette.TextDim,
+                    modifier = Modifier.align(Alignment.End).clip(Shapes.pill).clickable(onClick = onArchive)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                )
+            }
+        }
         item(key = "goal") { GoalAndQuickPlay(state, onQuickPlay, Modifier.padding(top = 14.dp).staggerIn(2)) }
         if (state.recent.isNotEmpty()) {
             item(key = "recent") {
