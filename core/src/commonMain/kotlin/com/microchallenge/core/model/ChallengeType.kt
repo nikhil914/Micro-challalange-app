@@ -91,6 +91,19 @@ enum class ChallengeType(
     // endregion batch 03
 
     // region batch 04 (new games of batch 04 go between these two lines)
+    NUMBER_FORGE("Number Forge", Skill.MATH, "Combine all four numbers with + − × ÷ to hit the target. Each solve deals a new hand.", Timing.LONG),
+    EXACT_CHANGE("Exact Change", Skill.MATH, "Give the change with as few coins as possible.", Timing.LONG),
+    VALUE_LINE("Value Line", Skill.MATH, "Tap the fractions, decimals and percents from smallest to largest.", Timing.LONG),
+    SHORT_ROUTE("Short Route", Skill.LOGIC, "Visit every stop from the start. Tap them in the order of the shortest trip.", Timing.LONG),
+    DOUBLE_BACK("Double Back", Skill.MEMORY, "Does the square, the letter, or both match the one shown steps back?", Timing.LONG),
+    ROOM_RECALL("Room Recall", Skill.MEMORY, "Remember which room each object is in, then answer.", Timing.LONG),
+    ORDER_UP("Order Up", Skill.MEMORY, "Remember each customer's order, then serve it from memory.", Timing.LONG),
+    REBUILD("Rebuild", Skill.MEMORY, "A pattern shows briefly. Paint it back exactly.", Timing.LONG),
+    BALLOON_BANK("Balloon Bank", Skill.LOGIC, "Each pump adds points, but the balloon may pop. Bank in time. Wilder colours pop sooner.", Timing.LONG),
+    PEG_PLAN("Peg Plan", Skill.LOGIC, "Move the balls between pegs to match the goal in the fewest moves.", Timing.EXTENDED),
+    TRUTH_TELLERS("Truth Tellers", Skill.LOGIC, "Honest islanders always tell the truth; liars never do. Mark who is honest.", Timing.EXTENDED),
+    WHO_HAS_WHAT("Who Has What", Skill.LOGIC, "Use the clues to give each friend a pet and a colour.", Timing.EXTENDED),
+    LOGIC_GATES("Logic Gates", Skill.LOGIC, "Flip the switches so the signal passes the gates and lights the bulb.", Timing.EXTENDED),
     // endregion batch 04
 
     // region batch 05 (new games of batch 05 go between these two lines)
