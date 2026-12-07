@@ -20,7 +20,7 @@ Play Console > Monitor and improve > Policy and programs > App content. Answer e
 | Foreground service, exact alarm, full-screen intent | Not used | |
 | EU Digital Services Act (trader status) | Most likely **not a trader**: a free app with no ads, purchases or business activity. Read Google's guidance and decide. | Play Console > Settings > Developer account. |
 | Developer verification and app registration | Check status in Play Console > Settings | Owner action. |
-| App category and contact details | Game > Puzzle; public email | See `PLAY_LISTING.md`. |
+| App category and contact details | Game > Puzzle; public email redbrickdev914@gmail.com | See `PLAY_LISTING.md`. |
 
 ## Reviewer notes (App access > Instructions, optional)
 
