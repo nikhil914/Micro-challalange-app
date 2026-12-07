@@ -51,6 +51,22 @@ jobs:
           fi
           echo "VERSION_NAME=$NAME" >> "$GITHUB_ENV"
 
+      # Player-facing notes from CHANGELOG.md, for the GitHub release and Play "What's new".
+      # A published version without a CHANGELOG section stops here, before the build.
+      - name: Release notes
+        if: env.RELEASE_TAG != ''
+        run: |
+          tools/release-notes.sh "$VERSION_NAME" "$RUNNER_TEMP/notes"
+          {
+            cat "$RUNNER_TEMP/notes/release-notes.md"
+            echo
+            echo "### Files"
+            echo
+            echo "- \`MicroMind-$VERSION_NAME.apk\`: install directly on Android 8.0+ (allow \"Install unknown apps\")."
+            echo "- \`MicroMind-$VERSION_NAME.aab\`: bundle for Google Play upload."
+            echo "- \`MicroMind-$VERSION_NAME-mapping.txt\`: R8 mapping for this build (upload it to Play Console with the bundle)."
+          } > "$RUNNER_TEMP/notes/body.md"
+
       - name: Decode signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -82,6 +98,9 @@ jobs:
           # R8 mapping: upload it to Play Console with the AAB so crash stack traces are readable.
           cp androidApp/build/outputs/mapping/release/mapping.txt "dist/MicroMind-${VERSION_NAME}-mapping.txt"
           ls -la dist
+          if [ -f "$RUNNER_TEMP/notes/body.md" ]; then
+            printf '\nSigned with: %s.\n' "$SIGNED_WITH" >> "$RUNNER_TEMP/notes/body.md"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -97,14 +116,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: MicroMind ${{ env.VERSION_NAME }}
           files: dist/*
-          body: |
-            MicroMind ${{ env.VERSION_NAME }}: 10-second brain challenges.
-
-            - `MicroMind-${{ env.VERSION_NAME }}.apk`: install directly on Android 8.0+ (allow "Install unknown apps").
-            - `MicroMind-${{ env.VERSION_NAME }}.aab`: bundle for Google Play upload.
-            - `MicroMind-${{ env.VERSION_NAME }}-mapping.txt`: R8 mapping for this build (upload it to Play Console with the bundle).
-
-            Signed with: ${{ env.SIGNED_WITH }}.
+          body_path: ${{ runner.temp }}/notes/body.md
 
       # Sends the bundle to the Play internal testing track. Runs only for a published version
       # and only when the GCP_WORKLOAD_IDENTITY_PROVIDER and PLAY_SERVICE_ACCOUNT repository
@@ -129,3 +141,4 @@ jobs:
           track: internal
           status: completed
           releaseName: ${{ env.VERSION_NAME }}
+          whatsNewDirectory: ${{ runner.temp }}/notes/whatsnew
