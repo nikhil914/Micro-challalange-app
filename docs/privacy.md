@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # MicroMind privacy policy
 
-Last updated: 4 December 2026
+Last updated: 7 December 2026
 
 MicroMind is a game of 10-second challenges for Android and iOS, made by Nikhil Ranjan ("I", "me"). This policy explains what happens to your information when you use the app.
 
@@ -52,4 +52,4 @@ If the app changes in a way that affects your privacy, I will update this page a
 
 ## Contact
 
-Questions about this policy: nikhilranjan914@gmail.com
+Questions about this policy: redbrickdev914@gmail.com
