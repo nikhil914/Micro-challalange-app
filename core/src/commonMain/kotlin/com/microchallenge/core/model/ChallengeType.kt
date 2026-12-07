@@ -137,6 +137,16 @@ enum class ChallengeType(
     // endregion batch 06
 
     // region batch 07 (new games of batch 07 go between these two lines)
+    TRAIN_SWITCH("Train Switch", Skill.ATTENTION, "Coloured trains roll down the line. Flip the switches so each one reaches the station of its colour.", Timing.EXTENDED),
+    SKY_CONTROL("Sky Control", Skill.ATTENTION, "Planes fly in to two runways. Tap to hold a plane or clear it, so no two land on one runway too close together.", Timing.EXTENDED),
+    DOMINO_CHAIN("Domino Chain", Skill.LOGIC, "Lay every domino in one line so touching ends always match.", Timing.EXTENDED),
+    BUSY_DAY("Busy Day", Skill.LOGIC, "Fit each plan into a time slot so every rule for the day holds.", Timing.EXTENDED),
+    CITY_MAP("City Map", Skill.MEMORY, "Study the town map. Then follow the turns from memory and pick where you end up.", Timing.EXTENDED),
+    CIPHER_SHIFT("Cipher Shift", Skill.LOGIC, "One word and its code show the key. Use it to decode the next word.", Timing.EXTENDED),
+    PRICE_MEMORY("Price Memory", Skill.MATH, "Remember the shop's prices. Then add up each basket from memory.", Timing.LONG),
+    RECIPE_SCALE("Recipe Scale", Skill.MATH, "Scale the recipe for a different number of people and pick the right amount.", Timing.LONG),
+    SUM_PYRAMID("Sum Pyramid", Skill.MATH, "Each block is the sum of the two below it. Find the missing block.", Timing.LONG),
+    SUSPECT_LINEUP("Suspect Lineup", Skill.MEMORY, "Remember the witness's description, then pick the matching face from the lineup.", Timing.LONG),
     // endregion batch 07
 
     // region batch 08 (new games of batch 08 go between these two lines)
