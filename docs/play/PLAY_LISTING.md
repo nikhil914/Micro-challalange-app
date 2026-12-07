@@ -63,7 +63,7 @@ Screenshots must look teen or adult (13+): real gameplay, the dark neon theme, n
 - App or game: **Game**
 - Category: **Puzzle** (alternatives: Casual, Trivia)
 - Tags: pick up to 5 from Console, for example Brain games, Puzzle, Casual, Offline, Single player
-- Email: owner to choose (shown publicly)
+- Email: redbrickdev914@gmail.com (shown publicly)
 - Website: https://nikhil914.github.io/Micro-challalange-app/ (optional)
 - Privacy policy: https://nikhil914.github.io/Micro-challalange-app/privacy/
 
