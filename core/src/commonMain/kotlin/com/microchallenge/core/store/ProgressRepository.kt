@@ -38,6 +38,9 @@ class ProgressRepository(private val store: KeyValueStore) {
         private const val K_STREAK_FREEZE = "streak_freezes"
         private const val K_DAILY_DONE = "daily_done_day"
         private const val K_DAILY_SCORE = "daily_score"
+        private const val K_DAILY_SCORES = "daily_scores"
+        /** Daily scores kept for the archive: a bit more than its 30-day window. */
+        const val DAILY_SCORES_LIMIT = 45
         private const val K_XP = "xp_total"
         private const val K_COMBO = "hot_combo"
         private fun kBest(t: ChallengeType) = "best_${t.name}"
@@ -98,6 +101,26 @@ class ProgressRepository(private val store: KeyValueStore) {
 
     fun dailyScore(today: Long): Int? = if (isDailyDone(today)) store.getInt(K_DAILY_SCORE) else null
 
+    /** First score of each Daily played, by epoch day, today's and archive plays alike. */
+    fun dailyScores(): Map<Long, Int> {
+        val saved = store.getString(K_DAILY_SCORES).split(';').mapNotNull { row ->
+            val p = row.split(':')
+            val day = p.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
+            val score = p.getOrNull(1)?.toIntOrNull() ?: return@mapNotNull null
+            day to score
+        }.toMap()
+        // Installs from before the archive only kept the latest Daily.
+        val last = store.getLong(K_DAILY_DONE, Long.MIN_VALUE)
+        return if (last == Long.MIN_VALUE || last in saved) saved else saved + (last to store.getInt(K_DAILY_SCORE))
+    }
+
+    private fun saveDailyScore(day: Long, score: Int) {
+        val all = dailyScores()
+        if (day in all) return
+        val kept = (all + (day to score)).entries.sortedBy { it.key }.takeLast(DAILY_SCORES_LIMIT)
+        store.putString(K_DAILY_SCORES, kept.joinToString(";") { "${it.key}:${it.value}" })
+    }
+
     fun stats(type: ChallengeType): TypeStats {
         val plays = plays(type)
         val avg = if (plays == 0) 0 else (store.getLong(kSum(type)) / plays).toInt()
@@ -107,8 +130,9 @@ class ProgressRepository(private val store: KeyValueStore) {
     /**
      * Record a finished play. Returns true when it is a new personal best.
      * @param today local epoch day.
+     * @param archiveDay a past Daily being played from the archive; its first score is kept.
      */
-    fun record(result: ChallengeResult, today: Long, isDaily: Boolean = false): Boolean {
+    fun record(result: ChallengeResult, today: Long, isDaily: Boolean = false, archiveDay: Long? = null): Boolean {
         val t = result.type
         val isBest = result.score > best(t)
         if (isBest) store.putInt(kBest(t), result.score)
@@ -137,9 +161,11 @@ class ProgressRepository(private val store: KeyValueStore) {
         store.putInt(K_XP, xp() + lastXpGain.total)
 
         if (isDaily && !isDailyDone(today)) {
+            saveDailyScore(today, result.score)
             store.putLong(K_DAILY_DONE, today)
             store.putInt(K_DAILY_SCORE, result.score)
         }
+        if (archiveDay != null && archiveDay < today) saveDailyScore(archiveDay, result.score)
         return isBest
     }
 

@@ -141,7 +141,7 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
                 RoundIconButton("✕", "Home", guarded(onHome))
                 Spacer(Modifier.weight(1f))
                 if (r.isDaily) {
-                    Text("DAILY DONE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
+                    Text(if (r.archiveDay == null) "DAILY DONE" else "PAST DAILY DONE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
                         color = Palette.Xp, modifier = Modifier.clip(Shapes.pill).background(Palette.Xp.copy(alpha = 0.15f))
                             .padding(horizontal = 12.dp, vertical = 6.dp))
                 }
@@ -201,7 +201,8 @@ fun ResultScreen(r: Screen.Result, onAgain: () -> Unit, onRetry: () -> Unit, onH
                     })
                 }
                 if (r.isDaily) {
-                    Text("Daily challenge complete. A new one unlocks at midnight.",
+                    Text(if (r.archiveDay == null) "Daily challenge complete. A new one unlocks at midnight."
+                        else "Saved to your past dailies.",
                         style = MaterialTheme.typography.bodyMedium, color = Palette.TextDim,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
                 }

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.microchallenge.app.platform.LocalSound
 import com.microchallenge.app.platform.Sfx
+import com.microchallenge.core.engine.LocalDays
 import com.microchallenge.core.shell.Screen
 import com.microchallenge.app.ui.design.AppFonts
 import com.microchallenge.app.ui.design.ChunkyButton
@@ -101,7 +102,8 @@ fun IntroScreen(
             RoundIconButton("‹", "Back", onClick = { if (counting < 0) onBack() })
             Spacer(Modifier.weight(1f))
             if (intro.isDaily) {
-                Text("DAILY CHALLENGE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
+                val day = intro.archiveDay
+                Text(if (day == null) "DAILY CHALLENGE" else "DAILY · ${LocalDays.shortLabel(day).uppercase()}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black,
                     color = Palette.Xp,
                     modifier = Modifier.clip(Shapes.pill).background(Palette.Xp.copy(alpha = 0.15f))
                         .padding(horizontal = 12.dp, vertical = 6.dp))

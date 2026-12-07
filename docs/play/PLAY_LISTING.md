@@ -67,8 +67,6 @@ Screenshots must look teen or adult (13+): real gameplay, the dark neon theme, n
 - Website: https://nikhil914.github.io/Micro-challalange-app/ (optional)
 - Privacy policy: https://nikhil914.github.io/Micro-challalange-app/privacy/
 
-## Release notes for the first version
+## Release notes ("What's new")
 
-```
-First release: 53 ten-second games, a daily challenge, XP, ranks and streaks. Fully offline, no account and no ads.
-```
+Written per version in `CHANGELOG.md` at the repository root. The Release workflow sends that section to Play with every upload and puts it on the GitHub release. Say what changed for players, never just "bug fixes".

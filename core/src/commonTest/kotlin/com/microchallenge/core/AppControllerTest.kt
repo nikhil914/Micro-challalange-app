@@ -141,4 +141,42 @@ class AppControllerTest {
         c.resetProgress()
         assertTrue(store.getBoolean("review_asked", false))
     }
+
+    @Test fun archivePlaysAMissedDailyOnce() {
+        val c = controller()
+        val archive = c.archive()
+        assertEquals(AppController.ARCHIVE_DAYS, archive.size)
+        assertEquals(day - 1, archive.first().day)
+        assertTrue(archive.all { it.score == null })
+
+        val past = day - 3
+        c.openArchiveDaily(past)
+        val intro = assertIs<Screen.Intro>(c.state.value.screen)
+        assertEquals(past, intro.archiveDay)
+        assertEquals(c.archive().first { it.day == past }.type, intro.type)
+        assertEquals(AppController.DAILY_DIFFICULTY, intro.difficulty)
+        c.start(); clock.advance(90_000); c.finish()
+        val result = assertIs<Screen.Result>(c.state.value.screen)
+        assertEquals(past, result.archiveDay)
+
+        // Today's Daily is still open, and the past one now has its score.
+        assertFalse(c.repo.isDailyDone(day))
+        assertEquals(result.result.score, c.archive().first { it.day == past }.score)
+        c.goBack()
+        assertEquals(Screen.Archive, c.state.value.screen)
+
+        c.openArchiveDaily(past)
+        assertEquals(Screen.Archive, c.state.value.screen)
+        c.openArchiveDaily(day)
+        c.openArchiveDaily(day - AppController.ARCHIVE_DAYS - 1)
+        assertEquals(Screen.Archive, c.state.value.screen)
+    }
+
+    @Test fun todaysDailyLandsInTheArchiveTomorrow() {
+        val c = controller()
+        c.openDaily(); c.start(); clock.advance(90_000); c.finish()
+        val score = assertIs<Screen.Result>(c.state.value.screen).result.score
+        day += 1
+        assertEquals(score, c.archive().first().score)
+    }
 }
