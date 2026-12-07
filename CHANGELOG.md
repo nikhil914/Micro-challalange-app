@@ -1,0 +1,61 @@
+# Changelog
+
+What changed in each MicroMind release, written for players. The Release workflow copies the section for the version it builds into the GitHub release and into Google Play's "What's new" (500 characters at most), so add a section before every release. Plain bullets, no links or code.
+
+## 0.9.0
+
+- Past dailies: missed a Daily? Play any of the last 30 from the Play tab. Your first try is the score that counts
+- Every streak now starts with a free skip day, so one missed day never breaks it
+- Share your Daily as a short text card with stars and a score bar, no spoilers
+
+## 0.8.0
+
+- 100 new games: 153 in total
+- New 60 second, 90 second and untimed rounds for longer puzzles
+- Action games such as Orbit Hop, Planet Sling, Echo Bat and Rope Swing
+- Logic puzzles such as Island Bridges, Sum Cages, Knight Trail and Gridlock Exit
+- The Daily can now be an untimed puzzle
+
+## 0.7.2
+
+- Behind the scenes: builds now go straight to the Play test track
+
+## 0.7.1
+
+- Signed with the new Google Play upload key. Uninstall 0.7.0 or older before installing
+
+## 0.7.0
+
+- Puzzle, memory and thinking games give you 30 seconds instead of 10
+- Clearer text: hints and descriptions are brighter on the dark theme
+
+## 0.6.0
+
+- 10 new games: Number Hunt, Symbol Key, Running Total, Ladder Path, Crowd Count, Compass Turns, Time Jump, Hide and Seek, Arrow Maze and Newcomer
+- New brain app icon
+- Works on tablets and foldables, and no longer restarts when you rotate
+- A short pause before results, so a late tap can't skip them
+- Privacy policy linked from Settings
+
+## 0.5.0
+
+- 10 new games, including Missing Sign, Coin Count, Clock Reader, Match Back, Trail Link and Arrow Swipe
+
+## 0.4.0
+
+- New look: Play home, Games library and bottom navigation
+- New games: Twin Scenes, Stack Tower, Rhythm Tap and Slide Puzzle
+- In-game timer, result celebrations, XP and ranks
+
+## 0.3.0
+
+- New games: Glow Grid, Bank Shot, Neon Dash, Color Rush, Word Scramble, Pipe Flow, Math Blitz and more
+
+## 0.2.0
+
+- New games: Next in Line, Dot Flash, Spot the Change, Stop the Clock, Mirror Match, Arrow Focus, Chimp Order, Rule Switch and Lights Out
+- Retry a game from its result
+
+## 0.1.0
+
+- First version: quick memory, reaction and logic challenges
