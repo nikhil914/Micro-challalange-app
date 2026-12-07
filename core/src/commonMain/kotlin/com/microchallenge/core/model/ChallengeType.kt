@@ -85,6 +85,16 @@ enum class ChallengeType(
     // endregion batch 01
 
     // region batch 02 (new games of batch 02 go between these two lines)
+    TWIN_FLASH("Twin Flash", Skill.SPEED, "Same or different? Turned shapes count as different.", Timing.QUICK),
+    SWIPE_SORT("Swipe Sort", Skill.SPEED, "Sort each card by the rule on top. Watch out: the rule changes.", Timing.QUICK),
+    TARGET_SEEK("Target Seek", Skill.ATTENTION, "Find the one tile that matches the target in shape and fill.", Timing.QUICK),
+    EDGE_WATCH("Edge Watch", Skill.ATTENTION, "A letter and a dot flash at once. Name the letter and where the dot was.", Timing.QUICK),
+    SHADOW_MATCH("Shadow Match", Skill.ATTENTION, "Pick the shadow that matches the shape exactly.", Timing.QUICK),
+    BIG_OR_BOLD("Big or Bold", Skill.ATTENTION, "Tap the number worth more, not the one printed bigger.", Timing.QUICK),
+    TRUE_LENGTH("True Length", Skill.LOGIC, "Which line is longer? Don't let the arrow ends fool you.", Timing.QUICK),
+    MIDPOINT("Midpoint", Skill.SPEED, "Tap the mark that sits exactly halfway along the line.", Timing.QUICK),
+    ANGLE_EYE("Angle Eye", Skill.LOGIC, "Pick the wider angle, or the one closer to a right angle when asked.", Timing.QUICK),
+    BIGGER_SLICE("Bigger Slice", Skill.MATH, "Which shaded share is bigger?", Timing.QUICK),
     // endregion batch 02
 
     // region batch 03 (new games of batch 03 go between these two lines)
