@@ -2,6 +2,7 @@ package com.microchallenge.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.microchallenge.app.platform.LocalShareSheet
 import com.microchallenge.app.ui.design.ChunkyButton
 import com.microchallenge.app.ui.design.GameIcon
 import com.microchallenge.app.ui.design.MiniGameCard
@@ -67,6 +70,8 @@ data class HomeState(
     val dailyGoal: Int,
     val dailyType: ChallengeType,
     val dailyScore: Int?,
+    /** Spoiler-free text card for today's Daily, once it is done. */
+    val dailyShare: String?,
     val recent: List<ChallengeType>,
     val bests: Map<ChallengeType, Int>,
 )
@@ -78,6 +83,7 @@ fun HomeScreen(
     onQuickPlay: () -> Unit,
     onGame: (ChallengeType) -> Unit,
     onSeeAll: (Skill?) -> Unit,
+    onArchive: () -> Unit,
 ) {
     val skillRows = Skill.entries.map { s -> s to ChallengeType.entries.filter { it.skill == s } }.filter { it.second.isNotEmpty() }
     LazyColumn(
@@ -85,7 +91,16 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
     ) {
         item(key = "header") { Header(state, Modifier.staggerIn(0)) }
-        item(key = "daily") { DailyHero(state, onDaily, Modifier.padding(top = 16.dp).staggerIn(1)) }
+        item(key = "daily") {
+            Column(Modifier.padding(top = 16.dp).staggerIn(1)) {
+                DailyHero(state, onDaily)
+                Text(
+                    "Past dailies  ›", style = MaterialTheme.typography.labelLarge, color = Palette.TextDim,
+                    modifier = Modifier.align(Alignment.End).clip(Shapes.pill).clickable(onClick = onArchive)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                )
+            }
+        }
         item(key = "goal") { GoalAndQuickPlay(state, onQuickPlay, Modifier.padding(top = 14.dp).staggerIn(2)) }
         if (state.recent.isNotEmpty()) {
             item(key = "recent") {
@@ -163,12 +178,21 @@ private fun DailyHero(state: HomeState, onDaily: () -> Unit, modifier: Modifier 
             )
             Spacer(Modifier.height(18.dp))
             if (done) {
-                Row(
-                    Modifier.fillMaxWidth().clip(Shapes.button).background(Color.Black.copy(alpha = 0.22f))
-                        .padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text("✓  Come back tomorrow", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                val share = LocalShareSheet.current
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f).clip(Shapes.button).background(Color.Black.copy(alpha = 0.22f))
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Text("✓  Back tomorrow", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    }
+                    state.dailyShare?.let { text ->
+                        ChunkyButton("Share", { share.shareText(text) }, Modifier.weight(1f), face = Color.White,
+                            edge = lerp(style.end, Color.Black, 0.35f), textColor = Color(0xFF14102B), height = 54.dp,
+                            fontSize = 18.sp)
+                    }
                 }
             } else {
                 ChunkyButton("Play daily", onDaily, Modifier.fillMaxWidth(), face = Color.White,

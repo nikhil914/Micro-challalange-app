@@ -6,11 +6,13 @@ Rules: no health or "brain improvement" claims, no ranking words ("best", "#1"),
 
 ## Text
 
-**App name** (26 of 30 characters)
+**App name** (29 of 30 characters)
 
 ```
-MicroMind: 10-Second Games
+MicroMind: Brain Puzzle Games
 ```
+
+Brand first, then the words people type into Play search ("brain games", "puzzle games"). The launcher label on the phone stays "MicroMind". Keep the suffix descriptive only: no "best", "#1", "IQ" or "training" claims.
 
 **Short description** (70 of 80 characters)
 
@@ -83,8 +85,6 @@ Screenshots must look teen or adult (13+): real gameplay, the dark neon theme, n
 - Website: https://nikhil914.github.io/Micro-challalange-app/ (optional)
 - Privacy policy: https://nikhil914.github.io/Micro-challalange-app/privacy/
 
-## Release notes for the first version
+## Release notes ("What's new")
 
-```
-First release: 53 ten-second games, a daily challenge, XP, ranks and streaks. Fully offline, no account and no ads.
-```
+Written per version in `CHANGELOG.md` at the repository root. The Release workflow sends that section to Play with every upload and puts it on the GitHub release. Say what changed for players, never just "bug fixes".

@@ -25,11 +25,14 @@ sealed interface Screen {
         val autoStart: Boolean = false,
         /** Picked at random by Quick Play, so the intro offers "Try another". */
         val random: Boolean = false,
+        /** A past Daily opened from the archive (its epoch day); null for today's or a normal play. */
+        val archiveDay: Long? = null,
     ) : Screen
     data class Playing(
         val session: ChallengeSession,
         val countdown: Countdown,
         val isDaily: Boolean,
+        val archiveDay: Long? = null,
     ) : Screen
     data class Result(
         val result: ChallengeResult,
@@ -44,11 +47,17 @@ sealed interface Screen {
         val combo: Int,
         /** Streak length just reached if it is a milestone (3, 7, 14...), else 0. */
         val streakMilestone: Int = 0,
+        val archiveDay: Long? = null,
     ) : Screen
+    /** Past Dailies of the last [com.microchallenge.core.shell.AppController.ARCHIVE_DAYS] days. */
+    data object Archive : Screen
     /** Progress tab. */
     data object Stats : Screen
     data object Settings : Screen
 }
+
+/** One past Daily in the archive. [score] is null while it is still unplayed. */
+data class ArchiveEntry(val day: Long, val type: ChallengeType, val score: Int?)
 
 /** User settings, persisted in the key/value store. */
 data class AppSettings(
