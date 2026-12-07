@@ -98,6 +98,18 @@ enum class ChallengeType(
     // endregion batch 02
 
     // region batch 03 (new games of batch 03 go between these two lines)
+    CUBE_FOLD("Cube Fold", Skill.LOGIC, "Fold the flat net into a cube in your head. Which colour ends up opposite the marked face?", Timing.THINK),
+    PAPER_PUNCH("Paper Punch", Skill.LOGIC, "The paper is folded, then punched once. Pick where the holes are when it opens.", Timing.THINK),
+    GEAR_TURN("Gear Turn", Skill.LOGIC, "The first wheel turns clockwise. Which way does the last one turn? Crossed belts flip it, straight belts don't.", Timing.THINK),
+    SEESAW("Seesaw", Skill.MATH, "Weight times distance must match on both sides. Pick the weight that balances the seesaw.", Timing.THINK),
+    MATRIX_GAP("Matrix Gap", Skill.LOGIC, "Each row and column follows a pattern. Pick the piece that fills the gap.", Timing.THINK),
+    SHELL_SWAP("Shell Swap", Skill.ATTENTION, "Watch the gem's cup as the cups swap. Tap where it ends up.", Timing.THINK),
+    DAY_FINDER("Day Finder", Skill.MATH, "Work out the day of the week from a date you know.", Timing.THINK),
+    PATH_RECALL("Path Recall", Skill.MEMORY, "Watch the path draw itself, then tap it again from start to end.", Timing.THINK),
+    LINK_UP("Link Up", Skill.MEMORY, "Learn which colour goes with each icon, then recall them.", Timing.THINK),
+    WHICH_FIRST("Which First", Skill.MEMORY, "Icons show one by one. Then tap the one of the two you saw first.", Timing.THINK),
+    KEEP_TRACK("Keep Track", Skill.MEMORY, "Shapes flash one at a time. Keep count, then say how many of one shape you saw.", Timing.THINK),
+    VENN_SORT("Venn Sort", Skill.LOGIC, "Which circles does the number belong in? Pick its region.", Timing.THINK),
     // endregion batch 03
 
     // region batch 04 (new games of batch 04 go between these two lines)
