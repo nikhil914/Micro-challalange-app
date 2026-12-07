@@ -26,6 +26,15 @@ object LocalDays {
     /** Day of the week for [epochDay], Monday = 0 .. Sunday = 6. */
     fun mondayIndex(epochDay: Long): Int = LocalDate.fromEpochDays(epochDay).dayOfWeek.isoDayNumber - 1
 
+    /** "Fri 5 Dec" for [epochDay]. English only, like the rest of the app. */
+    fun shortLabel(epochDay: Long): String {
+        val d = LocalDate.fromEpochDays(epochDay)
+        return "${WEEKDAYS[d.dayOfWeek.isoDayNumber - 1]} ${d.day} ${MONTHS[d.month.ordinal]}"
+    }
+
+    private val WEEKDAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
     /** Milliseconds from [now] until the next local midnight in [zone], when the daily challenge resets. */
     fun msUntilMidnight(now: Instant, zone: TimeZone = TimeZone.currentSystemDefault()): Long {
         val tomorrow = now.toLocalDateTime(zone).date.plus(1, DateTimeUnit.DAY)
