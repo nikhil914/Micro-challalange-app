@@ -22,8 +22,11 @@ class AndroidShareSheet(private val context: Context) : ShareSheet {
     }
 }
 
-/** Builds the Android services. Pass any context; the application context is kept. */
-fun androidPlatformServices(context: Context): PlatformServices {
+/**
+ * Builds the Android services. Pass any context; the application context is kept.
+ * [review] lives in :androidApp, which owns the Play dependency and the Activity.
+ */
+fun androidPlatformServices(context: Context, review: ReviewPrompt = ReviewPrompt { }): PlatformServices {
     val app = context.applicationContext
     return PlatformServices(
         store = SharedPrefsStore(app),
@@ -31,5 +34,6 @@ fun androidPlatformServices(context: Context): PlatformServices {
         haptics = AndroidHaptics(app),
         sound = AndroidSound(app),
         share = AndroidShareSheet(app),
+        review = review,
     )
 }
