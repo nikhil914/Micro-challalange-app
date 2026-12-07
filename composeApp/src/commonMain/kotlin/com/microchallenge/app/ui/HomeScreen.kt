@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.microchallenge.app.platform.LocalShareSheet
 import com.microchallenge.app.ui.design.ChunkyButton
 import com.microchallenge.app.ui.design.GameIcon
 import com.microchallenge.app.ui.design.MiniGameCard
@@ -68,6 +70,8 @@ data class HomeState(
     val dailyGoal: Int,
     val dailyType: ChallengeType,
     val dailyScore: Int?,
+    /** Spoiler-free text card for today's Daily, once it is done. */
+    val dailyShare: String?,
     val recent: List<ChallengeType>,
     val bests: Map<ChallengeType, Int>,
 )
@@ -174,12 +178,21 @@ private fun DailyHero(state: HomeState, onDaily: () -> Unit, modifier: Modifier 
             )
             Spacer(Modifier.height(18.dp))
             if (done) {
-                Row(
-                    Modifier.fillMaxWidth().clip(Shapes.button).background(Color.Black.copy(alpha = 0.22f))
-                        .padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text("✓  Come back tomorrow", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                val share = LocalShareSheet.current
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f).clip(Shapes.button).background(Color.Black.copy(alpha = 0.22f))
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Text("✓  Back tomorrow", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    }
+                    state.dailyShare?.let { text ->
+                        ChunkyButton("Share", { share.shareText(text) }, Modifier.weight(1f), face = Color.White,
+                            edge = lerp(style.end, Color.Black, 0.35f), textColor = Color(0xFF14102B), height = 54.dp,
+                            fontSize = 18.sp)
+                    }
                 }
             } else {
                 ChunkyButton("Play daily", onDaily, Modifier.fillMaxWidth(), face = Color.White,
