@@ -14,6 +14,7 @@ class PlatformServices(
     val haptics: HapticEngine = HapticEngine.None,
     val sound: SoundEngine = SoundEngine.None,
     val share: ShareSheet = ShareSheet { },
+    val review: ReviewPrompt = ReviewPrompt { },
     val launchActions: LaunchActions = LaunchActions(),
     val chrome: SystemChrome = SystemChrome { },
 )

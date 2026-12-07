@@ -7,6 +7,7 @@ import com.microchallenge.core.engine.Countdown
 import com.microchallenge.core.engine.LocalDays
 import com.microchallenge.core.engine.PausableClock
 import com.microchallenge.core.engine.Progression
+import com.microchallenge.core.engine.ReviewGate
 import com.microchallenge.core.engine.StreakTracker
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.model.Skill
@@ -178,12 +179,21 @@ class AppController(
         val xp = repo.xp()
         val rank = Progression.rankFor(xp)
         val streakAfter = streakNow()
+        val rankedUp = rank.ordinal > prevRank.ordinal
+        val milestone = if (streakAfter > streakBefore && streakAfter in STREAK_MILESTONES) streakAfter else 0
+        val askReview = ReviewGate.shouldAsk(
+            alreadyAsked = store.getBoolean(K_REVIEW_ASKED, false), totalPlays = repo.totalPlays(),
+            score = result.score, isBest = isBest, previousBest = prevBest,
+            rankedUp = rankedUp, streakMilestone = milestone,
+        )
+        // The OS decides whether the card really shows, so the one chance is used up either way.
+        if (askReview) store.putBoolean(K_REVIEW_ASKED, true)
         setScreen(
             Screen.Result(
                 result, isBest, prevBest, streakAfter, playing.isDaily,
                 xpGain = repo.lastXpGain, xpTotal = xp, rank = rank,
-                rankedUp = rank.ordinal > prevRank.ordinal, combo = repo.combo(),
-                streakMilestone = if (streakAfter > streakBefore && streakAfter in STREAK_MILESTONES) streakAfter else 0,
+                rankedUp = rankedUp, combo = repo.combo(),
+                streakMilestone = milestone, askReview = askReview,
                 archiveDay = playing.archiveDay,
             ),
         )
@@ -207,11 +217,13 @@ class AppController(
     /** Wipes progress but keeps the user's settings. */
     fun resetProgress() {
         val s = settings
+        val reviewAsked = store.getBoolean(K_REVIEW_ASKED, false)
         repo.reset()
         store.putBoolean(K_HAPTICS, s.hapticsOn)
         store.putBoolean(K_REDUCE_MOTION, s.reduceMotion)
         store.putBoolean(K_AUTO_START, s.autoStartOnOpen)
         store.putBoolean(K_SOUND, s.soundOn)
+        if (reviewAsked) store.putBoolean(K_REVIEW_ASKED, true)
         setScreen(Screen.Settings)
     }
 
@@ -249,6 +261,7 @@ class AppController(
         /** How far back the Daily archive goes. */
         const val ARCHIVE_DAYS = 30
         val STREAK_MILESTONES = setOf(3, 7, 14, 30, 50, 100, 200, 365)
+        private const val K_REVIEW_ASKED = "review_asked"
         private const val K_HAPTICS = "setting_haptics"
         private const val K_REDUCE_MOTION = "setting_reduce_motion"
         private const val K_AUTO_START = "setting_auto_start"
