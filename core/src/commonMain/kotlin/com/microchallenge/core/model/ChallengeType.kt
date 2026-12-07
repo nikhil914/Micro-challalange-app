@@ -189,6 +189,16 @@ enum class ChallengeType(
     // endregion batch 09
 
     // region batch 10 (new games of batch 10 go between these two lines)
+    BALANCE_BEAM("Balance Beam", Skill.LOGIC, "Tap where to drop each weight on the beam. Keep it from tipping until the weights float away.", Timing.EXTENDED),
+    PLANET_SLING("Planet Sling", Skill.LOGIC, "Tap to aim the probe. Planets' gravity bends its path: sling it into the target ring.", Timing.EXTENDED),
+    BUBBLE_RISE("Bubble Rise", Skill.SPEED, "Tap beside the rising bubble to puff it the other way, through the gaps between the spikes.", Timing.LONG),
+    KITE_FLYER("Kite Flyer", Skill.ATTENTION, "Hold to pull the line and climb, let go to ease off. Stay high without snapping the line in a gust.", Timing.LONG),
+    PARTICLE_SORT("Particle Sort", Skill.ATTENTION, "Coloured sand pours down. Tap left or right to move the chute so each colour lands in its own jar.", Timing.LONG),
+    ECLIPSE("Eclipse", Skill.LOGIC, "Moons orbit the sun at different speeds. Tap the moment all three line up.", Timing.LONG),
+    WAVE_RIDER("Wave Rider", Skill.SPEED, "Hold to dip down the waves for speed, let go over the crests to fly. Land along the slope.", Timing.LONG),
+    ECHO_BAT("Echo Bat", Skill.MEMORY, "Drag to fly the bat. The cave walls show only after each sonar pulse, so fly from memory.", Timing.EXTENDED),
+    SOFT_LANDING("Soft Landing", Skill.LOGIC, "Hold to fire the engine and steer toward your finger. Touch down gently on the moving pad.", Timing.LONG),
+    COLOR_MIX_SHOT("Color Mix Shot", Skill.LOGIC, "Load two paint colours, then tap to fire. They mix in flight: hit a target of the same colour.", Timing.LONG),
     // endregion batch 10
 
     ;
