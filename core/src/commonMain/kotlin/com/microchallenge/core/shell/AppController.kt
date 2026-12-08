@@ -55,7 +55,7 @@ class AppController(
         return AppState(screen = if (s.autoStartOnOpen) nextIntro() else Screen.Home, settings = s)
     }
 
-    private fun setScreen(s: Screen) = _state.update { it.copy(screen = s) }
+    private fun setScreen(s: Screen) = _state.update { it.copy(screen = s, confirmingEnd = false) }
 
     // Read-only helpers for the UI.
 
@@ -101,6 +101,7 @@ class AppController(
     fun showTab(t: Tab) = _state.update {
         it.copy(
             tab = t,
+            confirmingEnd = false,
             screen = when (t) {
                 Tab.PLAY -> Screen.Home
                 Tab.GAMES -> Screen.Library
@@ -116,7 +117,7 @@ class AppController(
 
     fun pickLibraryFilter(filter: Skill?) = _state.update { it.copy(libraryFilter = filter) }
 
-    /** True when a back gesture or button has somewhere to go (never during play, never on Home). */
+    /** True when a back gesture or button goes to another screen (not during play, not on Home). */
     fun canGoBack(): Boolean = screen !is Screen.Home && screen !is Screen.Playing
 
     /** Leave an intro or result and go back to the tab the user came from. */
@@ -199,6 +200,27 @@ class AppController(
         )
     }
 
+    /** Back during a game: pause the round timer and ask whether to end the game. */
+    fun requestEndGame() {
+        if (screen !is Screen.Playing || _state.value.confirmingEnd) return
+        playClock.pause()
+        _state.update { it.copy(confirmingEnd = true) }
+    }
+
+    /** The player kept playing: close the prompt and let the timer run again. */
+    fun cancelEndGame() {
+        if (!_state.value.confirmingEnd) return
+        _state.update { it.copy(confirmingEnd = false) }
+        if (screen is Screen.Playing) playClock.resume()
+    }
+
+    /** The player chose to end the game: finish it now, as if time ran out, and show the results. */
+    fun confirmEndGame() {
+        if (!_state.value.confirmingEnd) return
+        _state.update { it.copy(confirmingEnd = false) }
+        finish()
+    }
+
     // Settings.
 
     private fun updateSettings(key: String, value: Boolean, change: AppSettings.() -> AppSettings) {
@@ -244,7 +266,8 @@ class AppController(
         val away = if (backgroundedAtMs < 0) 0 else clock.monotonicMs() - backgroundedAtMs
         backgroundedAtMs = -1L
         when (screen) {
-            is Screen.Playing -> playClock.resume()
+            // Stay paused while the "End this game?" prompt is open.
+            is Screen.Playing -> if (!_state.value.confirmingEnd) playClock.resume()
             is Screen.Result, Screen.Stats, Screen.Settings, Screen.Library, Screen.Home, Screen.Archive ->
                 if (away >= REOPEN_THRESHOLD_MS) {
                     if (settings.autoStartOnOpen) newChallenge() else showTab(Tab.PLAY)

@@ -79,4 +79,6 @@ data class AppState(
     /** Skill filter on the Games tab; null shows every game. */
     val libraryFilter: Skill? = null,
     val settings: AppSettings = AppSettings(),
+    /** The "End this game?" prompt is open over a game; the round timer is paused meanwhile. */
+    val confirmingEnd: Boolean = false,
 )

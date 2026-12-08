@@ -46,6 +46,10 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
         }
+        androidMain.dependencies {
+            // System back on Android goes through the Activity's OnBackPressedDispatcher.
+            implementation(libs.androidx.activity.compose)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }

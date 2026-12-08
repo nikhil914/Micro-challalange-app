@@ -104,6 +104,52 @@ class AppControllerTest {
         assertIs<Screen.Playing>(c.state.value.screen)
     }
 
+    @Test fun endGamePromptPausesTimeAndResumesOnCancel() {
+        val c = controller()
+        c.openGame(ChallengeType.MATH_SPRINT)
+        c.start()
+        val playing = assertIs<Screen.Playing>(c.state.value.screen)
+        clock.advance(3_000)
+        c.requestEndGame()
+        assertTrue(c.state.value.confirmingEnd)
+        clock.advance(20_000)
+        assertEquals(3_000L, playing.countdown.elapsedMs())
+
+        // Leaving and returning to the app keeps the timer paused while the prompt is open.
+        c.onBackground()
+        clock.advance(5_000)
+        c.onForeground()
+        assertEquals(3_000L, playing.countdown.elapsedMs())
+
+        c.cancelEndGame()
+        assertFalse(c.state.value.confirmingEnd)
+        clock.advance(1_000)
+        assertEquals(4_000L, playing.countdown.elapsedMs())
+        assertIs<Screen.Playing>(c.state.value.screen)
+        assertEquals(0, c.repo.totalPlays())
+    }
+
+    @Test fun confirmingEndGameFinishesTheRound() {
+        val c = controller()
+        c.openGame(ChallengeType.MATH_SPRINT)
+        c.start()
+        clock.advance(2_000)
+        c.requestEndGame()
+        c.confirmEndGame()
+        assertFalse(c.state.value.confirmingEnd)
+        val result = assertIs<Screen.Result>(c.state.value.screen)
+        assertEquals(ChallengeType.MATH_SPRINT, result.result.type)
+        assertEquals(1, c.repo.totalPlays())
+    }
+
+    @Test fun endGamePromptOnlyDuringPlay() {
+        val c = controller()
+        c.requestEndGame()
+        assertFalse(c.state.value.confirmingEnd)
+        c.confirmEndGame()
+        assertEquals(Screen.Home, c.state.value.screen)
+    }
+
     @Test fun longBreakReturnsToPlayTab() {
         val c = controller()
         c.showTab(Tab.PROGRESS)
