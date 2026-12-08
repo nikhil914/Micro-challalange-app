@@ -18,11 +18,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.unit.dp
+import com.microchallenge.app.platform.SystemBackHandler
+import com.microchallenge.app.platform.rememberExitApp
+import com.microchallenge.app.ui.design.ConfirmDialog
 import com.microchallenge.app.ui.design.GlowBackground
 import com.microchallenge.app.ui.design.Palette
 import com.microchallenge.app.ui.design.starsFor
@@ -35,18 +40,44 @@ import com.microchallenge.core.shell.AppState
 import com.microchallenge.core.shell.Screen
 
 /**
- * The whole app UI, drawn from one [AppState] snapshot. Every screen that can be left
- * has a visible back control; the system back (Android back, iOS edge swipe where the
- * platform reports it, desktop Esc) is a shortcut for it and is off during play, so a
- * stray swipe never ends a run.
+ * The whole app UI, drawn from one [AppState] snapshot. The system back (Android back,
+ * iOS edge swipe where the platform reports it, desktop Esc) works everywhere:
+ * on Home it asks before closing the app, in a game it pauses the timer and asks
+ * before ending the game, and on every other screen it goes back like the on-screen
+ * back control.
  */
-// BackHandler is deprecated in favour of NavigationEventHandler; it still works on every target in CMP 1.12.
-@Suppress("DEPRECATION")
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppRoot(state: AppState, vm: AppController) {
     val screen = state.screen
-    BackHandler(enabled = screen !is Screen.Home && screen !is Screen.Playing) { vm.goBack() }
+    val exitApp = rememberExitApp()
+    var confirmExit by remember { mutableStateOf(false) }
+    SystemBackHandler(enabled = screen !is Screen.Home || exitApp != null) {
+        when (screen) {
+            Screen.Home -> { confirmExit = true }
+            is Screen.Playing -> vm.requestEndGame()
+            else -> vm.goBack()
+        }
+    }
+    if (confirmExit && screen is Screen.Home && exitApp != null) {
+        ConfirmDialog(
+            title = "Exit MicroMind?",
+            message = "Your progress is saved. See you next round!",
+            confirmText = "Exit",
+            dismissText = "Stay",
+            onConfirm = { confirmExit = false; exitApp() },
+            onDismiss = { confirmExit = false },
+        )
+    }
+    if (state.confirmingEnd && screen is Screen.Playing) {
+        ConfirmDialog(
+            title = "End this game?",
+            message = "The timer is paused. If you end now, your score so far counts.",
+            confirmText = "End game",
+            dismissText = "Keep playing",
+            onConfirm = vm::confirmEndGame,
+            onDismiss = vm::cancelEndGame,
+        )
+    }
     val accent = when (screen) {
         is Screen.Intro -> screen.type.skill.style().start
         is Screen.Playing -> screen.session.type.skill.style().start
