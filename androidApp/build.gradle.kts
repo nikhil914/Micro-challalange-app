@@ -57,6 +57,8 @@ dependencies {
     implementation(libs.play.review)
     // Play In-App Updates: offers new versions inside the app (flexible, or immediate for urgent releases).
     implementation(libs.play.app.update)
+    // app-update pulls in an old Fragment; 1.3.0+ is needed for the Activity Result launcher.
+    implementation(libs.androidx.fragment)
     implementation(libs.kotlinx.coroutines.core)
     // Compose runtime/UI come from composeApp (Compose Multiplatform maps to androidx.compose on Android).
     implementation(libs.compose.runtime)
