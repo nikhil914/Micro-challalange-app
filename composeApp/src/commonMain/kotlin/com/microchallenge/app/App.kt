@@ -71,7 +71,7 @@ fun App(services: PlatformServices) {
 
     // Store updates, offered on Home only.
     val update by services.updates.state.collectAsStateWithLifecycle()
-    val updateGate = remember(services) { UpdatePromptGate(services.store) { services.clock.wallMs() } }
+    val updateGate = remember(services) { UpdatePromptGate(services.store, now = { services.clock.wallMs() }) }
 
     // App shortcuts (Android) and Home Screen Quick Actions (iOS).
     val pendingAction by services.launchActions.pending.collectAsStateWithLifecycle()
