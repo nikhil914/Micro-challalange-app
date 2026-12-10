@@ -19,7 +19,7 @@ Note: PR #25 (iOS compile fixes) is still **open**, not merged. It does not affe
 
 | Area | Requirement | Current state (evidence) | Status | Fix |
 |---|---|---|---|---|
-| A. SDK | targetSdk 36 or newer | targetSdk 36, compileSdk 37, minSdk 26 (`gradle/libs.versions.toml`) | PASS | None. minSdk 26 reaches about 97% of devices. |
+| A. SDK | targetSdk 36 or newer | targetSdk 37, compileSdk 37.1, minSdk 26 (`gradle/libs.versions.toml`) | PASS | None. minSdk 26 reaches about 97% of devices. |
 | A. Edge-to-edge | Draw behind system bars and apply insets | `enableEdgeToEdge()` in `MainActivity.kt` | PASS | Spot-check insets in the pre-launch report. |
 | A. Predictive back | On by default from API 36 | `enableOnBackInvokedCallback="true"` (`AndroidManifest.xml:13`), BackHandler in shared UI | PASS | None |
 | A. Large screens | API 36 ignores orientation locks at 600dp or wider | Portrait lock at `AndroidManifest.xml:19`. No width-aware layouts in `ui/`. 0 uses of `rememberSaveable`, so game state lives in `remember` and is lost on recreation. | **FIX** | Remove the lock, add a max-width centred layout for the shell and games, and keep game state across recreation. Test on a tablet and in split-screen. |
