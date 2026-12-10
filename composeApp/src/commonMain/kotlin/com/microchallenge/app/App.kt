@@ -21,9 +21,11 @@ import com.microchallenge.app.platform.LocalShareSheet
 import com.microchallenge.app.platform.LocalSound
 import com.microchallenge.app.platform.PlatformServices
 import com.microchallenge.app.platform.Sfx
+import com.microchallenge.app.platform.UpdatePromptGate
 import com.microchallenge.app.resources.Res
 import com.microchallenge.app.ui.AppRoot
 import com.microchallenge.app.ui.MicroMindTheme
+import com.microchallenge.app.ui.UpdatePrompt
 import com.microchallenge.core.engine.FakeClock
 import com.microchallenge.core.shell.Screen
 import com.microchallenge.core.store.InMemoryStore
@@ -56,6 +58,7 @@ fun App(services: PlatformServices) {
     LifecycleStartEffect(controller, services) {
         services.sound.resume()
         controller.onForeground()
+        services.updates.check()
         onStopOrDispose {
             controller.onBackground()
             services.sound.pause()
@@ -65,6 +68,10 @@ fun App(services: PlatformServices) {
     // Immersive system UI only while a game is running.
     val playing = state.screen is Screen.Playing
     LaunchedEffect(services, playing) { services.chrome.setImmersive(playing) }
+
+    // Store updates, offered on Home only.
+    val update by services.updates.state.collectAsStateWithLifecycle()
+    val updateGate = remember(services) { UpdatePromptGate(services.store) { services.clock.wallMs() } }
 
     // App shortcuts (Android) and Home Screen Quick Actions (iOS).
     val pendingAction by services.launchActions.pending.collectAsStateWithLifecycle()
@@ -85,6 +92,7 @@ fun App(services: PlatformServices) {
     ) {
         MicroMindTheme(reduceMotion = state.settings.reduceMotion) {
             AppRoot(state, controller)
+            UpdatePrompt(update, services.updates, updateGate, visible = state.screen is Screen.Home)
         }
     }
 }

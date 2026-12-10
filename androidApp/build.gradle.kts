@@ -55,6 +55,9 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     // Play In-App Review: the rating card is Play's own UI; the app never sees the rating.
     implementation(libs.play.review)
+    // Play In-App Updates: offers new versions inside the app (flexible, or immediate for urgent releases).
+    implementation(libs.play.app.update)
+    implementation(libs.kotlinx.coroutines.core)
     // Compose runtime/UI come from composeApp (Compose Multiplatform maps to androidx.compose on Android).
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)

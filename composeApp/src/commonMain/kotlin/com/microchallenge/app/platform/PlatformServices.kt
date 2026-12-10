@@ -17,4 +17,5 @@ class PlatformServices(
     val review: ReviewPrompt = ReviewPrompt { },
     val launchActions: LaunchActions = LaunchActions(),
     val chrome: SystemChrome = SystemChrome { },
+    val updates: AppUpdater = AppUpdater.None,
 )

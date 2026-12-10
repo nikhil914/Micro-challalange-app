@@ -5,13 +5,13 @@ permalink: /privacy/
 
 # MicroMind privacy policy
 
-Last updated: 7 December 2026
+Last updated: 10 December 2026
 
 MicroMind is a game of 10-second challenges for Android and iOS, made by Nikhil Ranjan ("I", "me"). This policy explains what happens to your information when you use the app.
 
 ## The short version
 
-MicroMind does not collect, store on a server, sell or share any personal data. It has no account, no ads, no analytics and no tracking. It does not use the internet.
+MicroMind does not collect, store on a server, sell or share any personal data. It has no account, no ads, no analytics and no tracking. The only time it goes online is to check the store for a newer version of the app.
 
 ## What the app stores, and where
 
@@ -30,6 +30,10 @@ If you have turned on device backup (Google backup on Android, iCloud backup on 
 ## Ratings
 
 After a good result the app may ask Google Play (or the App Store on iPhone) to show its own rating card, at most once. If you rate the app, the rating goes from the store app to the store, under your store account. MicroMind never sees it.
+
+## Updates
+
+When you open the app, it checks whether a newer version is available so it can offer it to you. On Android this goes through the Google Play app on your phone; MicroMind itself does not connect to the internet. On iPhone, MicroMind asks Apple's App Store lookup service for the latest version, sending only the app's ID and your country or region, so the right store is checked. No personal data is sent. If you tap Update, the update comes from Google Play or the App Store.
 
 ## Sharing results
 

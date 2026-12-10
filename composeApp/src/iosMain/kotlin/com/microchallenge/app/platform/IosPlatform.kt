@@ -53,5 +53,6 @@ val iosPlatformServices: PlatformServices by lazy {
         share = IosShareSheet(),
         review = IosReviewPrompt(),
         chrome = IosSystemChrome,
+        updates = IosAppUpdater(),
     )
 }
