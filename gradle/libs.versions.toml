@@ -1,21 +1,22 @@
 [versions]
-# Toolchain. AGP 9.5 needs Gradle 9.6+; Compose Multiplatform 1.12.2 pairs with
-# lifecycle 2.11.0 and material3 1.12.0-alpha03 (see the CMP 1.12.2 changelog).
+# Toolchain. AGP 9.5 needs Gradle 9.6+; Compose Multiplatform 1.13.0 pairs with
+# lifecycle 2.11.0 and material3 1.13.0, and needs compileSdk 37.1 (see the CMP 1.13.0 changelog).
 agp = "9.5.3"
-kotlin = "2.4.21"
-composeMultiplatform = "1.12.2"
-composeMaterial3 = "1.12.0-alpha03"
+kotlin = "2.5.0"
+composeMultiplatform = "1.13.0"
+composeMaterial3 = "1.13.0"
 jetbrainsLifecycle = "2.11.0"
 kotlinxCoroutines = "1.11.0"
 kotlinxDatetime = "0.8.0"
 
 # Android SDK levels for the new modules.
 androidCompileSdk = "37"
+androidCompileSdkMinor = "1"
 androidMinSdk = "26"
-androidTargetSdk = "36"
+androidTargetSdk = "37"
 
 # Android host (androidApp)
-activityCompose = "1.10.1"
+activityCompose = "1.13.0"
 playReview = "2.0.2"
 
 [libraries]

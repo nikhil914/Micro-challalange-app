@@ -11,7 +11,7 @@ Kotlin Multiplatform + Compose Multiplatform: one codebase for Android 8.0+ and 
 - `androidApp/`: Android app (`com.microchallenge.app`), a thin `MainActivity` that hosts `App()`.
 - `iosApp/`: Xcode project (UIKit app delegate and `GameHostViewController`) that hosts `composeApp` through `MainViewController()`. See `docs/IOS_RELEASE.md` for the first Mac build, the test checklist and App Store steps.
 
-Toolchain: Kotlin 2.4.21, Compose Multiplatform 1.12.2, AGP 9.5.3, Gradle 9.6.1, JDK 17+. iOS needs Xcode 16 or newer.
+Toolchain: Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3, Gradle 9.9.4, compileSdk 37.1, targetSdk 37, JDK 17+. iOS needs Xcode 16 or newer.
 
 ## Build
 Open the folder in Android Studio (with the Kotlin Multiplatform plugin) and let it sync.
