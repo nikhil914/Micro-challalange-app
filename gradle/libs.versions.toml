@@ -17,6 +17,8 @@ androidTargetSdk = "36"
 # Android host (androidApp)
 activityCompose = "1.10.1"
 playReview = "2.0.2"
+playAppUpdate = "2.1.0"
+fragment = "1.9.1"
 
 [libraries]
 # Compose Multiplatform (shared UI)
@@ -42,6 +44,8 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 # Android host
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
+play-app-update = { module = "com.google.android.play:app-update", version.ref = "playAppUpdate" }
+androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

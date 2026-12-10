@@ -26,7 +26,11 @@ class AndroidShareSheet(private val context: Context) : ShareSheet {
  * Builds the Android services. Pass any context; the application context is kept.
  * [review] lives in :androidApp, which owns the Play dependency and the Activity.
  */
-fun androidPlatformServices(context: Context, review: ReviewPrompt = ReviewPrompt { }): PlatformServices {
+fun androidPlatformServices(
+    context: Context,
+    review: ReviewPrompt = ReviewPrompt { },
+    updates: AppUpdater = AppUpdater.None,
+): PlatformServices {
     val app = context.applicationContext
     return PlatformServices(
         store = SharedPrefsStore(app),
@@ -35,5 +39,6 @@ fun androidPlatformServices(context: Context, review: ReviewPrompt = ReviewPromp
         sound = AndroidSound(app),
         share = AndroidShareSheet(app),
         review = review,
+        updates = updates,
     )
 }
