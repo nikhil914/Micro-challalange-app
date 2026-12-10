@@ -2,6 +2,10 @@
 
 What changed in each MicroMind release, written for players. The Release workflow copies the section for the version it builds into the GitHub release and into Google Play's "What's new" (500 characters at most), so add a section before every release. Plain bullets, no links or code.
 
+## 0.10.0
+
+- When a new version is out, MicroMind offers it on the Home screen. Tap Update to download it in the background, then restart to finish. Tap Later and it waits a few days before asking again
+
 ## 0.9.2
 
 - The back button no longer closes the app. On Home it asks before you exit, in a game it pauses the timer and asks before ending the round, and everywhere else it goes back
