@@ -12,7 +12,11 @@ kotlin {
     // Android library target (AGP 9 KMP plugin). The APK is built by :androidApp.
     android {
         namespace = "com.microchallenge.app.shared"
-        compileSdk = libs.versions.androidCompileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.androidCompileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.androidCompileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.androidMinSdk.get().toInt()
         // Compose Multiplatform resources need Android resource processing.
         androidResources { enable = true }
