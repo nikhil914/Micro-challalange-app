@@ -20,7 +20,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -143,16 +142,7 @@ private fun ReminderTimeDialog(minutes: Int, onPick: (Int) -> Unit, onDismiss: (
         containerColor = Palette.Surface2,
         title = { Text("Reminder time") },
         text = {
-            TimePicker(
-                time,
-                colors = TimePickerDefaults.colors(
-                    clockDialColor = Palette.Surface3,
-                    selectorColor = Palette.Primary,
-                    timeSelectorSelectedContainerColor = Palette.Primary.copy(alpha = 0.3f),
-                    timeSelectorUnselectedContainerColor = Palette.Surface3,
-                    periodSelectorSelectedContainerColor = Palette.Primary.copy(alpha = 0.3f),
-                ),
-            )
+            TimePicker(time)
         },
         confirmButton = { TextButton(onClick = { onPick(time.hour * 60 + time.minute) }) { Text("Set") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
