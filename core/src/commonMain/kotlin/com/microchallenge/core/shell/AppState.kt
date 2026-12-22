@@ -27,12 +27,15 @@ sealed interface Screen {
         val random: Boolean = false,
         /** A past Daily opened from the archive (its epoch day); null for today's or a normal play. */
         val archiveDay: Long? = null,
+        /** Epoch day of today's Daily when it was opened, so a round that crosses midnight keeps its own day. */
+        val dailyDay: Long? = null,
     ) : Screen
     data class Playing(
         val session: ChallengeSession,
         val countdown: Countdown,
         val isDaily: Boolean,
         val archiveDay: Long? = null,
+        val dailyDay: Long? = null,
     ) : Screen
     data class Result(
         val result: ChallengeResult,

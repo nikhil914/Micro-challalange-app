@@ -2,6 +2,10 @@
 
 What changed in each MicroMind release, written for players. The Release workflow copies the section for the version it builds into the GitHub release and into Google Play's "What's new" (500 characters at most), so add a section before every release. Plain bullets, no links or code.
 
+## 0.10.1
+
+- A Daily that runs past midnight now counts for the day you opened it, so it no longer uses up the next day's Daily
+
 ## 0.10.0
 
 - When a new version is out, MicroMind offers it on the Home screen. Tap Update to download it in the background, then restart to finish. Tap Later and it waits a few days before asking again
