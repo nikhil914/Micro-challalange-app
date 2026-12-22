@@ -39,8 +39,8 @@ class ProgressRepository(private val store: KeyValueStore) {
         private const val K_DAILY_DONE = "daily_done_day"
         private const val K_DAILY_SCORE = "daily_score"
         private const val K_DAILY_SCORES = "daily_scores"
-        /** Daily scores kept for the archive: a bit more than its 30-day window. */
-        const val DAILY_SCORES_LIMIT = 45
+        /** About a year of Dailies: enough for the archive, Daily stats and the Daily badges. */
+        const val DAILY_SCORES_LIMIT = 400
         private const val K_XP = "xp_total"
         private const val K_COMBO = "hot_combo"
         private const val K_COMBO_BEST = "hot_combo_best"

@@ -29,12 +29,13 @@ import com.microchallenge.app.ui.design.StarRow
 import com.microchallenge.app.ui.design.starsFor
 import com.microchallenge.app.ui.design.staggerIn
 import com.microchallenge.core.engine.LocalDays
+import com.microchallenge.core.engine.DailyStats
 import com.microchallenge.core.shell.AppController
 import com.microchallenge.core.shell.ArchiveEntry
 
 /** Past Dailies: see how each went, or play one that was missed. */
 @Composable
-fun ArchiveScreen(entries: List<ArchiveEntry>, onPlay: (Long) -> Unit, onBack: () -> Unit) {
+fun ArchiveScreen(entries: List<ArchiveEntry>, stats: DailyStats, onPlay: (Long) -> Unit, onBack: () -> Unit) {
     val played = entries.count { it.score != null }
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -53,6 +54,7 @@ fun ArchiveScreen(entries: List<ArchiveEntry>, onPlay: (Long) -> Unit, onBack: (
                 }
             }
         }
+        if (stats.played > 0) item(key = "stats") { DailyStatsPanel(stats) }
         itemsIndexed(entries, key = { _, e -> e.day }) { i, e ->
             ArchiveRow(e, onPlay, Modifier.staggerIn(1 + i.coerceAtMost(8)))
         }

@@ -4,10 +4,12 @@ What changed in each MicroMind release, written for players. The Release workflo
 
 ## 0.11.0
 
-- Daily reminder: turn it on in Settings, or when MicroMind offers it after a Daily, and pick a time. You get one nudge a day naming the Daily, only on days you haven't played yet, and it goes quiet if you take a few days off
-- Home screen widget: see your streak and today's Daily at a glance, and tap Play to jump straight in
-- Daily missions: three small goals each day on the Play tab, like trying a game you've never played. Finish all three for bonus XP and fill this week's track. Swap one a day if it doesn't suit you
-- Badges: 33 to earn on the Progress tab, from your first gold to a 100-day streak. Anything you've already done counts
+- Daily reminder: one nudge a day, only if you haven't played. Turn it on in Settings
+- Home screen widget with your streak and today's Daily
+- Daily missions: three small goals a day for bonus XP
+- 33 badges to earn on the Progress tab. What you've already done counts
+- Daily stats after each Daily and in Past dailies
+- Weekly recap of last week's play, ready to share
 
 ## 0.10.1
 

@@ -78,6 +78,7 @@ import com.microchallenge.app.platform.Sfx
 import com.microchallenge.app.ui.design.starsFor
 import com.microchallenge.app.ui.design.style
 import com.microchallenge.core.engine.DailyReminder
+import com.microchallenge.core.engine.DailyStats
 import com.microchallenge.core.engine.Progression
 import kotlinx.coroutines.delay
 
@@ -108,6 +109,8 @@ fun ResultScreen(
     reminderMinutes: Int = DailyReminder.DEFAULT_MINUTES,
     /** The player accepted the reminder offer (the app then asks the OS for permission). */
     onReminderYes: () -> Unit = {},
+    /** Daily stats, shown under a Daily's results. */
+    dailyStats: DailyStats? = null,
 ) {
     val res = r.result
     val style = res.type.skill.style()
@@ -226,6 +229,10 @@ fun ResultScreen(
                         else "Saved to your past dailies.",
                         style = MaterialTheme.typography.bodyMedium, color = Palette.TextDim,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
+                }
+                if (dailyStats != null) {
+                    Spacer(Modifier.height(12.dp))
+                    DailyStatsPanel(dailyStats)
                 }
                 if (r.offerReminder && !reminderAnswered) {
                     Spacer(Modifier.height(12.dp))
