@@ -53,6 +53,7 @@ import com.microchallenge.app.ui.design.floating
 import com.microchallenge.app.ui.design.staggerIn
 import com.microchallenge.app.ui.design.style
 import com.microchallenge.core.engine.MissionBoard
+import com.microchallenge.core.engine.WeekRecap
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.model.Skill
 import kotlinx.coroutines.delay
@@ -76,6 +77,8 @@ data class HomeState(
     val recent: List<ChallengeType>,
     val bests: Map<ChallengeType, Int>,
     val missions: MissionBoard,
+    /** Last week's recap, shown from the first open of a new week until dismissed. */
+    val weekRecap: WeekRecap? = null,
 )
 
 @Composable
@@ -87,6 +90,7 @@ fun HomeScreen(
     onSeeAll: (Skill?) -> Unit,
     onArchive: () -> Unit,
     onSwapMission: (Int) -> Unit,
+    onDismissRecap: () -> Unit = {},
 ) {
     val skillRows = Skill.entries.map { s -> s to ChallengeType.entries.filter { it.skill == s } }.filter { it.second.isNotEmpty() }
     LazyColumn(
@@ -94,6 +98,9 @@ fun HomeScreen(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
     ) {
         item(key = "header") { Header(state, Modifier.staggerIn(0)) }
+        state.weekRecap?.let { recap ->
+            item(key = "recap") { WeekRecapCard(recap, onDismissRecap, Modifier.padding(top = 16.dp).staggerIn(1)) }
+        }
         item(key = "daily") {
             Column(Modifier.padding(top = 16.dp).staggerIn(1)) {
                 DailyHero(state, onDaily)

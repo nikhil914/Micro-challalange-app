@@ -6,6 +6,9 @@ import com.microchallenge.core.engine.Clock
 import com.microchallenge.core.engine.Achievements
 import com.microchallenge.core.engine.BadgeView
 import com.microchallenge.core.engine.Countdown
+import com.microchallenge.core.engine.DailyStats
+import com.microchallenge.core.engine.WeekRecap
+import com.microchallenge.core.engine.WeeklyRecap
 import com.microchallenge.core.engine.DailyMissions
 import com.microchallenge.core.engine.MissionBoard
 import com.microchallenge.core.engine.PlayFacts
@@ -45,6 +48,7 @@ class AppController(
     val repo = ProgressRepository(store)
     val missions = DailyMissions(store)
     private val achievements = Achievements(store)
+    private val weekly = WeeklyRecap(store)
 
     private var playClock = PausableClock(clock)
     private var backgroundedAtMs = -1L
@@ -102,6 +106,17 @@ class AppController(
     /** Swap one unfinished mission for another (once a day). */
     fun swapMission(index: Int) {
         if (missions.swap(today(), index, allGamesPlayed())) _state.update { it.copy(revision = it.revision + 1) }
+    }
+
+    /** Daily challenge stats: played, average, stars, Daily streak. */
+    fun dailyStats(): DailyStats = DailyStats.from(repo.dailyScores(), today())
+
+    /** Last week's recap for the Play tab, until dismissed. */
+    fun weekRecap(): WeekRecap? = weekly.recap(today())
+
+    fun dismissWeekRecap() {
+        weekly.dismiss(today())
+        _state.update { it.copy(revision = it.revision + 1) }
     }
 
     /** Every badge with its progress, for the Progress tab. */
@@ -220,6 +235,7 @@ class AppController(
         )
         repo.addXp(missionUpdate.bonusXp)
         val newBadges = achievements.unlockNew(achievements.stats(repo, missions))
+        weekly.onPlay(day, result.type, result.score, prevBest, repo.lastXpGain.total + missionUpdate.bonusXp)
         val xp = repo.xp()
         val rank = Progression.rankFor(xp)
         val streakAfter = streakNow()

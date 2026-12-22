@@ -114,9 +114,9 @@ fun AppRoot(state: AppState, vm: AppController) {
                         Screen.Home -> HomeScreen(
                             homeState(vm), onDaily = vm::openDaily, onQuickPlay = vm::newChallenge,
                             onGame = vm::openGame, onSeeAll = vm::showLibrary, onArchive = vm::openArchive,
-                            onSwapMission = vm::swapMission,
+                            onSwapMission = vm::swapMission, onDismissRecap = vm::dismissWeekRecap,
                         )
-                        Screen.Archive -> ArchiveScreen(vm.archive(), onPlay = vm::openArchiveDaily, onBack = vm::goBack)
+                        Screen.Archive -> ArchiveScreen(vm.archive(), vm.dailyStats(), onPlay = vm::openArchiveDaily, onBack = vm::goBack)
                         Screen.Library -> LibraryScreen(
                             bests = ChallengeType.entries.associateWith { vm.repo.best(it) },
                             plays = vm.repo.playCounts(),
@@ -134,6 +134,7 @@ fun AppRoot(state: AppState, vm: AppController) {
                                 s, onAgain = vm::newChallenge, onRetry = vm::retry, onHome = vm::goBack,
                                 dailyShare = if (s.isDaily) dailyShare(vm, s.result.score) else null,
                                 reminderMinutes = settings.reminderMinutes, onReminderYes = turnOnReminder,
+                                dailyStats = if (s.isDaily) vm.dailyStats() else null,
                             )
                         }
                         Screen.Stats -> StatsScreen(vm.repo, vm.streakNow(), vm.today(), vm.badges(), onSettings = vm::showSettings)
@@ -184,6 +185,7 @@ private fun homeState(vm: AppController): HomeState {
         recent = vm.recentGames(),
         bests = ChallengeType.entries.associateWith { vm.repo.best(it) },
         missions = vm.missionBoard(),
+        weekRecap = vm.weekRecap(),
     )
 }
 
