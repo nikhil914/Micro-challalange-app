@@ -2,6 +2,11 @@
 
 What changed in each MicroMind release, written for players. The Release workflow copies the section for the version it builds into the GitHub release and into Google Play's "What's new" (500 characters at most), so add a section before every release. Plain bullets, no links or code.
 
+## 0.10.1
+
+- Daily fix: start a Daily late at night and finish it after midnight, and your score now counts for the day you started. The new day's Daily stays open for you
+- Tapping Play on a Daily just after midnight now gives you the same game and puzzle shown on screen
+
 ## 0.10.0
 
 - When a new version is out, MicroMind offers it on the Home screen. Tap Update to download it in the background, then restart to finish. Tap Later and it waits a few days before asking again

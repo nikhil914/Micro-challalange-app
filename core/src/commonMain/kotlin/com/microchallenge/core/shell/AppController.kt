@@ -142,7 +142,7 @@ class AppController(
         if (repo.isDailyDone(day)) { showTab(Tab.PLAY); return }
         val type = ChallengePicker.dailyType(day)
         // Daily uses a fixed mid difficulty so scores are comparable between players.
-        setScreen(Screen.Intro(type, DAILY_DIFFICULTY, isDaily = true))
+        setScreen(Screen.Intro(type, DAILY_DIFFICULTY, isDaily = true, dailyDay = day))
     }
 
     fun openArchive() = setScreen(Screen.Archive)
@@ -163,10 +163,10 @@ class AppController(
     fun start() {
         val intro = screen as? Screen.Intro ?: return
         playClock = PausableClock(clock)
-        val sessionRandom = if (intro.isDaily) Random(ChallengePicker.dailySeed(intro.archiveDay ?: today())) else random
+        val sessionRandom = if (intro.isDaily) Random(ChallengePicker.dailySeed(intro.archiveDay ?: intro.dailyDay ?: today())) else random
         val session = ChallengeRegistry.create(intro.type, intro.difficulty, sessionRandom, playClock)
         val countdown = Countdown(playClock, session.type.durationMs).also { it.start() }
-        setScreen(Screen.Playing(session, countdown, intro.isDaily, intro.archiveDay))
+        setScreen(Screen.Playing(session, countdown, intro.isDaily, intro.archiveDay, intro.dailyDay))
     }
 
     /** Called by the host when time is up or the session completes early. */
@@ -176,7 +176,11 @@ class AppController(
         val prevBest = repo.best(result.type)
         val prevRank = Progression.rankFor(repo.xp())
         val streakBefore = streakNow()
-        val isBest = repo.record(result, today(), playing.isDaily && playing.archiveDay == null, playing.archiveDay)
+        val day = today()
+        // A Daily that ran past midnight counts for the day it was opened, like a past Daily from the archive,
+        // so it does not use up the new day's Daily.
+        val pastDay = playing.archiveDay ?: playing.dailyDay?.takeIf { it < day }
+        val isBest = repo.record(result, day, playing.isDaily && pastDay == null, pastDay)
         val xp = repo.xp()
         val rank = Progression.rankFor(xp)
         val streakAfter = streakNow()
@@ -195,7 +199,7 @@ class AppController(
                 xpGain = repo.lastXpGain, xpTotal = xp, rank = rank,
                 rankedUp = rankedUp, combo = repo.combo(),
                 streakMilestone = milestone, askReview = askReview,
-                archiveDay = playing.archiveDay,
+                archiveDay = pastDay,
             ),
         )
     }

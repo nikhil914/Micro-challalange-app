@@ -225,4 +225,32 @@ class AppControllerTest {
         day += 1
         assertEquals(score, c.archive().first().score)
     }
+
+    @Test fun dailyFinishedAfterMidnightCountsForTheDayItWasOpened() {
+        val c = controller()
+        val opened = day
+        c.openDaily(); c.start(); clock.advance(30_000)
+        day += 1
+        clock.advance(60_000); c.finish()
+        val result = assertIs<Screen.Result>(c.state.value.screen)
+        assertEquals(opened, result.archiveDay)
+
+        // The new day's Daily is still open; yesterday's has the score.
+        assertFalse(c.repo.isDailyDone(day))
+        assertEquals(result.result.score, c.archive().first { it.day == opened }.score)
+        c.openDaily()
+        assertEquals(day, assertIs<Screen.Intro>(c.state.value.screen).dailyDay)
+    }
+
+    @Test fun dailyStartedAfterMidnightKeepsThePuzzleItShowed() {
+        val c = controller()
+        c.openDaily()
+        val intro = assertIs<Screen.Intro>(c.state.value.screen)
+        day += 1
+        c.start(); clock.advance(90_000); c.finish()
+        val result = assertIs<Screen.Result>(c.state.value.screen)
+        assertEquals(intro.type, result.result.type)
+        assertEquals(day - 1, result.archiveDay)
+        assertFalse(c.repo.isDailyDone(day))
+    }
 }
