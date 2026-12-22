@@ -136,7 +136,7 @@ fun AppRoot(state: AppState, vm: AppController) {
                                 reminderMinutes = settings.reminderMinutes, onReminderYes = turnOnReminder,
                             )
                         }
-                        Screen.Stats -> StatsScreen(vm.repo, vm.streakNow(), vm.today(), onSettings = vm::showSettings)
+                        Screen.Stats -> StatsScreen(vm.repo, vm.streakNow(), vm.today(), vm.badges(), onSettings = vm::showSettings)
                         Screen.Settings -> SettingsScreen(
                             hapticsOn = settings.hapticsOn, onHaptics = vm::setHaptics,
                             soundOn = settings.soundOn, onSound = vm::setSound,

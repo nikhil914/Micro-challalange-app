@@ -60,6 +60,8 @@ sealed interface Screen {
         val missionsDone: List<String> = emptyList(),
         /** XP for finishing all of today's missions with this play, else 0. */
         val missionBonusXp: Int = 0,
+        /** Badges this play earned, as "icon title". */
+        val badgesUnlocked: List<String> = emptyList(),
     ) : Screen
     /** Past Dailies of the last [com.microchallenge.core.shell.AppController.ARCHIVE_DAYS] days. */
     data object Archive : Screen

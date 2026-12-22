@@ -3,6 +3,8 @@ package com.microchallenge.core.shell
 import com.microchallenge.core.challenges.ChallengeRegistry
 import com.microchallenge.core.engine.ChallengePicker
 import com.microchallenge.core.engine.Clock
+import com.microchallenge.core.engine.Achievements
+import com.microchallenge.core.engine.BadgeView
 import com.microchallenge.core.engine.Countdown
 import com.microchallenge.core.engine.DailyMissions
 import com.microchallenge.core.engine.MissionBoard
@@ -42,6 +44,7 @@ class AppController(
 ) {
     val repo = ProgressRepository(store)
     val missions = DailyMissions(store)
+    private val achievements = Achievements(store)
 
     private var playClock = PausableClock(clock)
     private var backgroundedAtMs = -1L
@@ -100,6 +103,9 @@ class AppController(
     fun swapMission(index: Int) {
         if (missions.swap(today(), index, allGamesPlayed())) _state.update { it.copy(revision = it.revision + 1) }
     }
+
+    /** Every badge with its progress, for the Progress tab. */
+    fun badges(): List<BadgeView> = Achievements.views(achievements.stats(repo, missions))
 
     /** Last games played, newest first, without repeats. */
     fun recentGames(): List<ChallengeType> = repo.recentTypes().asReversed().distinct()
@@ -195,6 +201,8 @@ class AppController(
         val prevBest = repo.best(result.type)
         val firstPlayOfGame = repo.plays(result.type) == 0
         val allPlayedBefore = allGamesPlayed()
+        // Badges already earned before this update are marked seen quietly, not announced now.
+        achievements.seed(achievements.stats(repo, missions))
         val prevRank = Progression.rankFor(repo.xp())
         val streakBefore = streakNow()
         val day = today()
@@ -211,6 +219,7 @@ class AppController(
             ),
         )
         repo.addXp(missionUpdate.bonusXp)
+        val newBadges = achievements.unlockNew(achievements.stats(repo, missions))
         val xp = repo.xp()
         val rank = Progression.rankFor(xp)
         val streakAfter = streakNow()
@@ -237,6 +246,7 @@ class AppController(
                 streakMilestone = milestone, askReview = askReview,
                 archiveDay = pastDay, offerReminder = offerReminder,
                 missionsDone = missionUpdate.completed.map { it.text }, missionBonusXp = missionUpdate.bonusXp,
+                badgesUnlocked = newBadges.map { "${it.icon} ${it.title}" },
             ),
         )
     }
