@@ -169,5 +169,10 @@ class ProgressRepository(private val store: KeyValueStore) {
         return isBest
     }
 
+    /** Adds XP that does not come from one play's score, such as the daily missions bonus. */
+    fun addXp(amount: Int) {
+        if (amount > 0) store.putInt(K_XP, xp() + amount)
+    }
+
     fun reset() = store.clear()
 }

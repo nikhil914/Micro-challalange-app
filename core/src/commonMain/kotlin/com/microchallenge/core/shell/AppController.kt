@@ -4,6 +4,9 @@ import com.microchallenge.core.challenges.ChallengeRegistry
 import com.microchallenge.core.engine.ChallengePicker
 import com.microchallenge.core.engine.Clock
 import com.microchallenge.core.engine.Countdown
+import com.microchallenge.core.engine.DailyMissions
+import com.microchallenge.core.engine.MissionBoard
+import com.microchallenge.core.engine.PlayFacts
 import com.microchallenge.core.engine.DailyReminder
 import com.microchallenge.core.engine.LocalDays
 import com.microchallenge.core.engine.PausableClock
@@ -38,6 +41,7 @@ class AppController(
     private val remindersSupported: Boolean = false,
 ) {
     val repo = ProgressRepository(store)
+    val missions = DailyMissions(store)
 
     private var playClock = PausableClock(clock)
     private var backgroundedAtMs = -1L
@@ -85,6 +89,16 @@ class AppController(
             val d = day - back
             ArchiveEntry(d, ChallengePicker.dailyType(d), scores[d])
         }
+    }
+
+    private fun allGamesPlayed(): Boolean = repo.playCounts().values.all { it > 0 }
+
+    /** Today's three missions and this week's track. */
+    fun missionBoard(): MissionBoard = missions.board(today(), allGamesPlayed())
+
+    /** Swap one unfinished mission for another (once a day). */
+    fun swapMission(index: Int) {
+        if (missions.swap(today(), index, allGamesPlayed())) _state.update { it.copy(revision = it.revision + 1) }
     }
 
     /** Last games played, newest first, without repeats. */
@@ -179,6 +193,8 @@ class AppController(
         val playing = screen as? Screen.Playing ?: return
         val result = playing.session.finish().copy(timestampMs = clock.wallMs())
         val prevBest = repo.best(result.type)
+        val firstPlayOfGame = repo.plays(result.type) == 0
+        val allPlayedBefore = allGamesPlayed()
         val prevRank = Progression.rankFor(repo.xp())
         val streakBefore = streakNow()
         val day = today()
@@ -186,6 +202,15 @@ class AppController(
         // so it does not use up the new day's Daily.
         val pastDay = playing.archiveDay ?: playing.dailyDay?.takeIf { it < day }
         val isBest = repo.record(result, day, playing.isDaily && pastDay == null, pastDay)
+        val missionUpdate = missions.onPlay(
+            day, allPlayedBefore,
+            PlayFacts(
+                type = result.type, score = result.score, firstPlayOfGame = firstPlayOfGame,
+                beatBest = isBest && prevBest > 0, combo = repo.combo(), roundsToday = playsToday(),
+                todaysDaily = playing.isDaily && pastDay == null,
+            ),
+        )
+        repo.addXp(missionUpdate.bonusXp)
         val xp = repo.xp()
         val rank = Progression.rankFor(xp)
         val streakAfter = streakNow()
@@ -211,6 +236,7 @@ class AppController(
                 rankedUp = rankedUp, combo = repo.combo(),
                 streakMilestone = milestone, askReview = askReview,
                 archiveDay = pastDay, offerReminder = offerReminder,
+                missionsDone = missionUpdate.completed.map { it.text }, missionBonusXp = missionUpdate.bonusXp,
             ),
         )
     }

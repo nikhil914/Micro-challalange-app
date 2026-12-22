@@ -52,6 +52,7 @@ import com.microchallenge.app.ui.design.StreakPill
 import com.microchallenge.app.ui.design.floating
 import com.microchallenge.app.ui.design.staggerIn
 import com.microchallenge.app.ui.design.style
+import com.microchallenge.core.engine.MissionBoard
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.model.Skill
 import kotlinx.coroutines.delay
@@ -74,6 +75,7 @@ data class HomeState(
     val dailyShare: String?,
     val recent: List<ChallengeType>,
     val bests: Map<ChallengeType, Int>,
+    val missions: MissionBoard,
 )
 
 @Composable
@@ -84,6 +86,7 @@ fun HomeScreen(
     onGame: (ChallengeType) -> Unit,
     onSeeAll: (Skill?) -> Unit,
     onArchive: () -> Unit,
+    onSwapMission: (Int) -> Unit,
 ) {
     val skillRows = Skill.entries.map { s -> s to ChallengeType.entries.filter { it.skill == s } }.filter { it.second.isNotEmpty() }
     LazyColumn(
@@ -101,6 +104,7 @@ fun HomeScreen(
                 )
             }
         }
+        item(key = "missions") { MissionsCard(state.missions, onSwapMission, Modifier.padding(bottom = 2.dp).staggerIn(2)) }
         item(key = "goal") { GoalAndQuickPlay(state, onQuickPlay, Modifier.padding(top = 14.dp).staggerIn(2)) }
         if (state.recent.isNotEmpty()) {
             item(key = "recent") {
