@@ -56,6 +56,10 @@ sealed interface Screen {
         val archiveDay: Long? = null,
         /** Offer the daily reminder under the results (once per install, see DailyReminder.shouldOffer). */
         val offerReminder: Boolean = false,
+        /** Daily missions this play completed, as shown on the Play tab. */
+        val missionsDone: List<String> = emptyList(),
+        /** XP for finishing all of today's missions with this play, else 0. */
+        val missionBonusXp: Int = 0,
     ) : Screen
     /** Past Dailies of the last [com.microchallenge.core.shell.AppController.ARCHIVE_DAYS] days. */
     data object Archive : Screen
@@ -91,4 +95,6 @@ data class AppState(
     val settings: AppSettings = AppSettings(),
     /** The "End this game?" prompt is open over a game; the round timer is paused meanwhile. */
     val confirmingEnd: Boolean = false,
+    /** Bumped when saved data that a screen shows changes without a navigation (a mission swap). */
+    val revision: Int = 0,
 )

@@ -207,6 +207,10 @@ fun ResultScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 XpPanel(r)
+                if (r.missionsDone.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    MissionsDone(r.missionsDone, r.missionBonusXp)
+                }
                 if (r.streakMilestone > 0) {
                     Spacer(Modifier.height(12.dp))
                     StreakMilestone(r.streakMilestone, guarded {
@@ -241,6 +245,19 @@ fun ResultScreen(
         if (celebrate) ConfettiBurst(r)
         AnimatedVisibility(showRankUp, enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut()) {
             RankUpOverlay(r.rank.title) { showRankUp = false }
+        }
+    }
+}
+
+@Composable
+private fun MissionsDone(missions: List<String>, bonusXp: Int) {
+    Panel(Modifier.fillMaxWidth()) {
+        Text(if (missions.size == 1) "MISSION COMPLETE" else "MISSIONS COMPLETE", style = MaterialTheme.typography.labelMedium,
+            color = Palette.Correct, fontWeight = FontWeight.Black)
+        missions.forEach { Text("✓  $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
+        if (bonusXp > 0) {
+            Text("All of today's missions done  +$bonusXp XP", style = MaterialTheme.typography.titleSmall, color = Palette.Xp,
+                fontWeight = FontWeight.Black, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
@@ -282,7 +299,8 @@ private fun NewBestPill(gain: Int) {
 @Composable
 private fun XpPanel(r: Screen.Result) {
     val g = r.xpGain
-    val before = r.xpTotal - g.total
+    // The missions bonus is shown on its own panel, so the bar animates this play's XP only.
+    val before = r.xpTotal - g.total - r.missionBonusXp
     val next = Progression.nextRank(r.xpTotal)
     // If this play ranked up, the bar starts from empty for the new rank.
     val from = if (r.rankedUp) 0f else Progression.rankProgress(before)

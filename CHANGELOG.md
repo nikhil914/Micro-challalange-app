@@ -6,6 +6,7 @@ What changed in each MicroMind release, written for players. The Release workflo
 
 - Daily reminder: turn it on in Settings, or when MicroMind offers it after a Daily, and pick a time. You get one nudge a day naming the Daily, only on days you haven't played yet, and it goes quiet if you take a few days off
 - Home screen widget: see your streak and today's Daily at a glance, and tap Play to jump straight in
+- Daily missions: three small goals each day on the Play tab, like trying a game you've never played. Finish all three for bonus XP and fill this week's track. Swap one a day if it doesn't suit you
 
 ## 0.10.1
 

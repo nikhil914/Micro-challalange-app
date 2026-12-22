@@ -114,6 +114,7 @@ fun AppRoot(state: AppState, vm: AppController) {
                         Screen.Home -> HomeScreen(
                             homeState(vm), onDaily = vm::openDaily, onQuickPlay = vm::newChallenge,
                             onGame = vm::openGame, onSeeAll = vm::showLibrary, onArchive = vm::openArchive,
+                            onSwapMission = vm::swapMission,
                         )
                         Screen.Archive -> ArchiveScreen(vm.archive(), onPlay = vm::openArchiveDaily, onBack = vm::goBack)
                         Screen.Library -> LibraryScreen(
@@ -182,6 +183,7 @@ private fun homeState(vm: AppController): HomeState {
         dailyShare = vm.repo.dailyScore(today)?.let { dailyShare(vm, it) },
         recent = vm.recentGames(),
         bests = ChallengeType.entries.associateWith { vm.repo.best(it) },
+        missions = vm.missionBoard(),
     )
 }
 
