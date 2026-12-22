@@ -43,6 +43,7 @@ class ProgressRepository(private val store: KeyValueStore) {
         const val DAILY_SCORES_LIMIT = 45
         private const val K_XP = "xp_total"
         private const val K_COMBO = "hot_combo"
+        private const val K_COMBO_BEST = "hot_combo_best"
         private fun kBest(t: ChallengeType) = "best_${t.name}"
         private fun kPlays(t: ChallengeType) = "plays_${t.name}"
         private fun kSum(t: ChallengeType) = "sum_${t.name}"
@@ -55,6 +56,9 @@ class ProgressRepository(private val store: KeyValueStore) {
 
     /** Current hot-run combo (back-to-back scores >= [Progression.HOT_SCORE]). */
     fun combo(): Int = store.getInt(K_COMBO)
+
+    /** Longest hot run so far (tracked from 0.11.0; older runs count from their current length). */
+    fun bestCombo(): Int = maxOf(store.getInt(K_COMBO_BEST), combo())
 
     /** XP earned by the most recent [record] call. */
     var lastXpGain: XpGain = XpGain(0, 0, 0, 0)
@@ -157,6 +161,7 @@ class ProgressRepository(private val store: KeyValueStore) {
 
         val combo = Progression.nextCombo(combo(), result.score)
         store.putInt(K_COMBO, combo)
+        if (combo > bestCombo()) store.putInt(K_COMBO_BEST, combo)
         lastXpGain = Progression.xpFor(result.score, s.current, combo, isBest)
         store.putInt(K_XP, xp() + lastXpGain.total)
 

@@ -143,7 +143,7 @@ fun ResultScreen(
     }
     // After a good win (see ReviewGate), once the score has landed. No question of our own first.
     LaunchedEffect(r) { if (r.askReview) { delay(REVIEW_DELAY_MS); review.request() } }
-    val celebrate = (r.isBest && r.previousBest > 0) || r.rankedUp || r.streakMilestone > 0
+    val celebrate = (r.isBest && r.previousBest > 0) || r.rankedUp || r.streakMilestone > 0 || r.badgesUnlocked.isNotEmpty()
     var showRankUp by remember(r) { mutableStateOf(false) }
     var reminderAnswered by remember(r) { mutableStateOf(false) }
     LaunchedEffect(r) { if (r.rankedUp) { delay(1_300); showRankUp = true } }
@@ -207,6 +207,10 @@ fun ResultScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 XpPanel(r)
+                if (r.badgesUnlocked.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    BadgesEarned(r.badgesUnlocked)
+                }
                 if (r.missionsDone.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
                     MissionsDone(r.missionsDone, r.missionBonusXp)
@@ -246,6 +250,17 @@ fun ResultScreen(
         AnimatedVisibility(showRankUp, enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut()) {
             RankUpOverlay(r.rank.title) { showRankUp = false }
         }
+    }
+}
+
+@Composable
+private fun BadgesEarned(badges: List<String>) {
+    Panel(Modifier.fillMaxWidth()) {
+        Text(if (badges.size == 1) "BADGE EARNED" else "BADGES EARNED", style = MaterialTheme.typography.labelMedium,
+            color = Palette.Xp, fontWeight = FontWeight.Black)
+        badges.forEach { Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 4.dp)) }
+        Text("See all your badges in Progress.", style = MaterialTheme.typography.bodySmall, color = Palette.TextDim,
+            modifier = Modifier.padding(top = 4.dp))
     }
 }
 

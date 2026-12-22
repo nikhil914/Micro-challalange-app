@@ -52,6 +52,7 @@ import com.microchallenge.app.ui.design.Shapes
 import com.microchallenge.app.ui.design.StatTile
 import com.microchallenge.app.ui.design.staggerIn
 import com.microchallenge.app.ui.design.style
+import com.microchallenge.core.engine.BadgeView
 import com.microchallenge.core.engine.Progression
 import com.microchallenge.core.model.ChallengeType
 import com.microchallenge.core.model.Skill
@@ -60,7 +61,7 @@ import com.microchallenge.core.engine.LocalDays
 
 /** Progress tab: rank, streak calendar, skill bars, score trend and every game's medal. */
 @Composable
-fun StatsScreen(repo: ProgressRepository, streak: Int, today: Long, onSettings: () -> Unit) {
+fun StatsScreen(repo: ProgressRepository, streak: Int, today: Long, badges: List<BadgeView>, onSettings: () -> Unit) {
     val stats = remember { ChallengeType.entries.map { repo.stats(it) } }
     val history = remember { repo.history() }
     val streakState = remember { repo.streak() }
@@ -113,6 +114,7 @@ fun StatsScreen(repo: ProgressRepository, streak: Int, today: Long, onSettings: 
                 }
             }
         }
+        item(key = "badges") { BadgesPanel(badges, Modifier.staggerIn(1)) }
         item(key = "calendar") { StreakCalendar(playedDays, today, Modifier.staggerIn(1)) }
         item(key = "skills") { SkillBars(stats, Modifier.staggerIn(2)) }
         if (history.size >= 2) item(key = "trend") { Trend(history.map { it.score }, Modifier.staggerIn(3)) }
