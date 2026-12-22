@@ -4,7 +4,8 @@ What changed in each MicroMind release, written for players. The Release workflo
 
 ## 0.10.1
 
-- A Daily that runs past midnight now counts for the day you opened it, so it no longer uses up the next day's Daily
+- Daily fix: start a Daily late at night and finish it after midnight, and your score now counts for the day you started. The new day's Daily stays open for you
+- Tapping Play on a Daily just after midnight now gives you the same game and puzzle shown on screen
 
 ## 0.10.0
 
