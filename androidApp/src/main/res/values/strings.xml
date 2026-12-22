@@ -2,4 +2,6 @@
     <string name="app_name">MicroMind</string>
     <string name="shortcut_daily">Daily challenge</string>
     <string name="shortcut_stats">My stats</string>
+    <string name="reminder_channel">Daily reminder</string>
+    <string name="reminder_channel_description">One nudge a day for the Daily, only on days you haven\'t played yet</string>
 </resources>

@@ -2,6 +2,10 @@
 
 What changed in each MicroMind release, written for players. The Release workflow copies the section for the version it builds into the GitHub release and into Google Play's "What's new" (500 characters at most), so add a section before every release. Plain bullets, no links or code.
 
+## 0.11.0
+
+- Daily reminder: turn it on in Settings, or when MicroMind offers it after a Daily, and pick a time. You get one nudge a day naming the Daily, only on days you haven't played yet, and it goes quiet if you take a few days off
+
 ## 0.10.1
 
 - Daily fix: start a Daily late at night and finish it after midnight, and your score now counts for the day you started. The new day's Daily stays open for you

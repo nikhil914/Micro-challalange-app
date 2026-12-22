@@ -16,7 +16,7 @@ Play Console > Monitor and improve > Policy and programs > App content. Answer e
 | Financial features | My app does not provide any financial features | |
 | Health apps | My app does not have any health features | It is a game. No health or cognitive-improvement claims anywhere. |
 | Advertising ID | No, my app does not use advertising ID | The merged manifest has no `AD_ID` permission. |
-| Permissions declarations | None needed | `VIBRATE` is a normal permission. |
+| Permissions declarations | None needed | `VIBRATE` and `RECEIVE_BOOT_COMPLETED` are normal permissions. `POST_NOTIFICATIONS` is a runtime permission asked only when the player turns on the daily reminder; it needs no Play declaration. No exact-alarm permission is used. |
 | Foreground service, exact alarm, full-screen intent | Not used | |
 | EU Digital Services Act (trader status) | Most likely **not a trader**: a free app with no ads, purchases or business activity. Read Google's guidance and decide. | Play Console > Settings > Developer account. |
 | Developer verification and app registration | Check status in Play Console > Settings | Owner action. |

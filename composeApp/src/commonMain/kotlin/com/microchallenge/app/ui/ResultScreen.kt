@@ -77,6 +77,7 @@ import com.microchallenge.app.platform.LocalSound
 import com.microchallenge.app.platform.Sfx
 import com.microchallenge.app.ui.design.starsFor
 import com.microchallenge.app.ui.design.style
+import com.microchallenge.core.engine.DailyReminder
 import com.microchallenge.core.engine.Progression
 import kotlinx.coroutines.delay
 
@@ -103,6 +104,10 @@ fun ResultScreen(
     onHome: () -> Unit,
     /** Spoiler-free Daily card; null for a normal play. */
     dailyShare: String? = null,
+    /** Time shown on the daily reminder offer, when [Screen.Result.offerReminder] is set. */
+    reminderMinutes: Int = DailyReminder.DEFAULT_MINUTES,
+    /** The player accepted the reminder offer (the app then asks the OS for permission). */
+    onReminderYes: () -> Unit = {},
 ) {
     val res = r.result
     val style = res.type.skill.style()
@@ -140,6 +145,7 @@ fun ResultScreen(
     LaunchedEffect(r) { if (r.askReview) { delay(REVIEW_DELAY_MS); review.request() } }
     val celebrate = (r.isBest && r.previousBest > 0) || r.rankedUp || r.streakMilestone > 0
     var showRankUp by remember(r) { mutableStateOf(false) }
+    var reminderAnswered by remember(r) { mutableStateOf(false) }
     LaunchedEffect(r) { if (r.rankedUp) { delay(1_300); showRankUp = true } }
 
     Box(Modifier.fillMaxSize()) {
@@ -213,6 +219,14 @@ fun ResultScreen(
                         style = MaterialTheme.typography.bodyMedium, color = Palette.TextDim,
                         textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
                 }
+                if (r.offerReminder && !reminderAnswered) {
+                    Spacer(Modifier.height(12.dp))
+                    ReminderOffer(
+                        reminderMinutes,
+                        onYes = guarded { reminderAnswered = true; onReminderYes() },
+                        onNo = guarded { reminderAnswered = true },
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
             }
             ChunkyButton("Next game", guarded(onAgain), Modifier.fillMaxWidth(), height = 64.dp, fontSize = 22.sp)
@@ -227,6 +241,23 @@ fun ResultScreen(
         if (celebrate) ConfettiBurst(r)
         AnimatedVisibility(showRankUp, enter = fadeIn() + scaleIn(initialScale = 0.8f), exit = fadeOut()) {
             RankUpOverlay(r.rank.title) { showRankUp = false }
+        }
+    }
+}
+
+/** Shown once per install, after a first Daily or a 2-day streak. Never on first launch. */
+@Composable
+private fun ReminderOffer(minutes: Int, onYes: () -> Unit, onNo: () -> Unit) {
+    Panel(Modifier.fillMaxWidth()) {
+        Text("Want a nudge for the Daily?", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "One reminder a day at ${DailyReminder.timeLabel(minutes)}, only if you haven't played yet. Change it anytime in Settings.",
+            style = MaterialTheme.typography.bodySmall, color = Palette.TextDim, modifier = Modifier.padding(top = 4.dp),
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SoftButton("No thanks", onNo, Modifier.weight(1f))
+            SoftButton("Turn on", onYes, Modifier.weight(1f))
         }
     }
 }

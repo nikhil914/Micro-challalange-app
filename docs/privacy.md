@@ -19,7 +19,7 @@ The app keeps your game progress on your own device, in the app's private storag
 
 - scores, best scores and play counts for each game
 - your streak, XP and level
-- your settings (vibration, sound, reduce motion, start a challenge on open)
+- your settings (vibration, sound, reduce motion, start a challenge on open, daily reminder and its time)
 
 This information never leaves your device through the app. I cannot see it.
 
@@ -41,7 +41,7 @@ When you tap Share, the app opens your phone's share sheet with a short text abo
 
 ## Permissions
 
-On Android, MicroMind asks only for vibration, which is used for haptic feedback. It does not ask for location, contacts, camera, microphone, photos or the internet.
+On Android, MicroMind uses vibration for haptic feedback. If you turn on the daily reminder, it also asks to show notifications, and it re-arms the reminder after your phone restarts. The reminder is created on your device; nothing is sent to or from a server. MicroMind does not ask for location, contacts, camera, microphone, photos or the internet.
 
 ## Children
 

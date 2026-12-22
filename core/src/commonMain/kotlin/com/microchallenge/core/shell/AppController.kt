@@ -4,6 +4,7 @@ import com.microchallenge.core.challenges.ChallengeRegistry
 import com.microchallenge.core.engine.ChallengePicker
 import com.microchallenge.core.engine.Clock
 import com.microchallenge.core.engine.Countdown
+import com.microchallenge.core.engine.DailyReminder
 import com.microchallenge.core.engine.LocalDays
 import com.microchallenge.core.engine.PausableClock
 import com.microchallenge.core.engine.Progression
@@ -27,12 +28,14 @@ import kotlin.random.Random
  * @param clock platform monotonic + wall clock.
  * @param today epoch day in the user's time zone; injectable for tests.
  * @param random source for Quick Play picks and non-daily sessions.
+ * @param remindersSupported the platform can show the daily reminder, so the result screen may offer it.
  */
 class AppController(
     private val store: KeyValueStore,
     private val clock: Clock,
     private val today: () -> Long = { LocalDays.today() },
     private val random: Random = Random.Default,
+    private val remindersSupported: Boolean = false,
 ) {
     val repo = ProgressRepository(store)
 
@@ -51,6 +54,8 @@ class AppController(
             reduceMotion = store.getBoolean(K_REDUCE_MOTION, false),
             autoStartOnOpen = store.getBoolean(K_AUTO_START, false),
             soundOn = store.getBoolean(K_SOUND, false),
+            reminderOn = store.getBoolean(DailyReminder.K_ON, false),
+            reminderMinutes = store.getInt(DailyReminder.K_MINUTES, DailyReminder.DEFAULT_MINUTES),
         )
         return AppState(screen = if (s.autoStartOnOpen) nextIntro() else Screen.Home, settings = s)
     }
@@ -193,13 +198,19 @@ class AppController(
         )
         // The OS decides whether the card really shows, so the one chance is used up either way.
         if (askReview) store.putBoolean(K_REVIEW_ASKED, true)
+        // One ask per results screen: the reminder offer waits if the review card is due.
+        val offerReminder = !askReview && DailyReminder.shouldOffer(
+            supported = remindersSupported, alreadyOffered = store.getBoolean(DailyReminder.K_OFFERED, false),
+            reminderOn = settings.reminderOn, isDaily = playing.isDaily, streak = streakAfter,
+        )
+        if (offerReminder) store.putBoolean(DailyReminder.K_OFFERED, true)
         setScreen(
             Screen.Result(
                 result, isBest, prevBest, streakAfter, playing.isDaily,
                 xpGain = repo.lastXpGain, xpTotal = xp, rank = rank,
                 rankedUp = rankedUp, combo = repo.combo(),
                 streakMilestone = milestone, askReview = askReview,
-                archiveDay = pastDay,
+                archiveDay = pastDay, offerReminder = offerReminder,
             ),
         )
     }
@@ -240,16 +251,30 @@ class AppController(
 
     fun setSound(on: Boolean) = updateSettings(K_SOUND, on) { copy(soundOn = on) }
 
+    /** Turn the daily reminder on or off. The platform asks for notification permission before turning it on. */
+    fun setReminder(on: Boolean) = updateSettings(DailyReminder.K_ON, on) { copy(reminderOn = on) }
+
+    /** Reminder time as minutes after local midnight. */
+    fun setReminderTime(minutesOfDay: Int) {
+        val m = minutesOfDay.coerceIn(0, 24 * 60 - 1)
+        store.putInt(DailyReminder.K_MINUTES, m)
+        _state.update { it.copy(settings = it.settings.copy(reminderMinutes = m)) }
+    }
+
     /** Wipes progress but keeps the user's settings. */
     fun resetProgress() {
         val s = settings
         val reviewAsked = store.getBoolean(K_REVIEW_ASKED, false)
+        val reminderOffered = store.getBoolean(DailyReminder.K_OFFERED, false)
         repo.reset()
         store.putBoolean(K_HAPTICS, s.hapticsOn)
         store.putBoolean(K_REDUCE_MOTION, s.reduceMotion)
         store.putBoolean(K_AUTO_START, s.autoStartOnOpen)
         store.putBoolean(K_SOUND, s.soundOn)
+        store.putBoolean(DailyReminder.K_ON, s.reminderOn)
+        store.putInt(DailyReminder.K_MINUTES, s.reminderMinutes)
         if (reviewAsked) store.putBoolean(K_REVIEW_ASKED, true)
+        if (reminderOffered) store.putBoolean(DailyReminder.K_OFFERED, true)
         setScreen(Screen.Settings)
     }
 

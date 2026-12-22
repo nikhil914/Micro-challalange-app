@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.microchallenge.app.platform.LocalReminders
 import com.microchallenge.app.platform.SystemBackHandler
 import com.microchallenge.app.platform.rememberExitApp
 import com.microchallenge.app.ui.design.ConfirmDialog
@@ -51,6 +52,15 @@ fun AppRoot(state: AppState, vm: AppController) {
     val screen = state.screen
     val exitApp = rememberExitApp()
     var confirmExit by remember { mutableStateOf(false) }
+    // Daily reminder: turning it on asks the OS for notification permission first.
+    val reminders = LocalReminders.current
+    var reminderBlocked by remember { mutableStateOf(false) }
+    val turnOnReminder: () -> Unit = {
+        reminders.requestPermission { granted ->
+            reminderBlocked = !granted
+            if (granted) vm.setReminder(true)
+        }
+    }
     SystemBackHandler(enabled = screen !is Screen.Home || exitApp != null) {
         when (screen) {
             Screen.Home -> { confirmExit = true }
@@ -122,6 +132,7 @@ fun AppRoot(state: AppState, vm: AppController) {
                             ResultScreen(
                                 s, onAgain = vm::newChallenge, onRetry = vm::retry, onHome = vm::goBack,
                                 dailyShare = if (s.isDaily) dailyShare(vm, s.result.score) else null,
+                                reminderMinutes = settings.reminderMinutes, onReminderYes = turnOnReminder,
                             )
                         }
                         Screen.Stats -> StatsScreen(vm.repo, vm.streakNow(), vm.today(), onSettings = vm::showSettings)
@@ -130,6 +141,12 @@ fun AppRoot(state: AppState, vm: AppController) {
                             soundOn = settings.soundOn, onSound = vm::setSound,
                             reduceMotion = settings.reduceMotion, onReduceMotion = vm::setMotionReduced,
                             autoStart = settings.autoStartOnOpen, onAutoStart = vm::setAutoStart,
+                            reminder = ReminderSetting(
+                                supported = reminders.supported, on = settings.reminderOn,
+                                minutes = settings.reminderMinutes, blocked = reminderBlocked,
+                            ),
+                            onReminder = { on -> if (on) turnOnReminder() else vm.setReminder(false) },
+                            onReminderTime = vm::setReminderTime,
                             onReset = vm::resetProgress, onBack = vm::goBack,
                         )
                     }
