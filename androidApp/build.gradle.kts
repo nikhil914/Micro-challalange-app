@@ -56,6 +56,8 @@ kotlin {
 
 dependencies {
     implementation(project(":composeApp"))
+    // Daily reminder rules (DailyReminder, LocalDays), used by the alarm receiver with the UI closed.
+    implementation(project(":core"))
     implementation(libs.androidx.activity.compose)
     // Play In-App Review: the rating card is Play's own UI; the app never sees the rating.
     implementation(libs.play.review)

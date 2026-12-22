@@ -1,4 +1,6 @@
 <resources>
     <!-- Palette.Night in composeApp/.../ui/design/Tokens.kt -->
     <color name="night">#FF0F0C24</color>
+    <!-- Palette.Primary -->
+    <color name="reminder_accent">#FF7C5CFF</color>
 </resources>

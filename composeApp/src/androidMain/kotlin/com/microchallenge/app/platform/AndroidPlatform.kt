@@ -30,6 +30,7 @@ fun androidPlatformServices(
     context: Context,
     review: ReviewPrompt = ReviewPrompt { },
     updates: AppUpdater = AppUpdater.None,
+    reminders: ReminderScheduler = ReminderScheduler.None,
 ): PlatformServices {
     val app = context.applicationContext
     return PlatformServices(
@@ -40,5 +41,6 @@ fun androidPlatformServices(
         share = AndroidShareSheet(app),
         review = review,
         updates = updates,
+        reminders = reminders,
     )
 }

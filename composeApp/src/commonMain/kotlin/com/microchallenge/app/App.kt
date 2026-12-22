@@ -16,6 +16,7 @@ import com.microchallenge.app.platform.GatedSound
 import com.microchallenge.app.platform.HapticFeedbackBridge
 import com.microchallenge.app.platform.LaunchAction
 import com.microchallenge.app.platform.LocalHaptics
+import com.microchallenge.app.platform.LocalReminders
 import com.microchallenge.app.platform.LocalReviewPrompt
 import com.microchallenge.app.platform.LocalShareSheet
 import com.microchallenge.app.platform.LocalSound
@@ -65,6 +66,11 @@ fun App(services: PlatformServices) {
         }
     }
 
+    // Daily reminder: (re)schedule whenever it is switched or its time changes, and on every launch.
+    LaunchedEffect(services, state.settings.reminderOn, state.settings.reminderMinutes) {
+        services.reminders.sync(state.settings.reminderOn, state.settings.reminderMinutes)
+    }
+
     // Immersive system UI only while a game is running.
     val playing = state.screen is Screen.Playing
     LaunchedEffect(services, playing) { services.chrome.setImmersive(playing) }
@@ -89,6 +95,7 @@ fun App(services: PlatformServices) {
         LocalSound provides sound,
         LocalShareSheet provides services.share,
         LocalReviewPrompt provides services.review,
+        LocalReminders provides services.reminders,
     ) {
         MicroMindTheme(reduceMotion = state.settings.reduceMotion) {
             AppRoot(state, controller)

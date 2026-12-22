@@ -11,5 +11,6 @@ class MicroMindApplication : Application() {
     // crashes the app on launch.
     val review: PlayReviewPrompt by lazy { PlayReviewPrompt(this) }
     val updates: PlayAppUpdater by lazy { PlayAppUpdater(this) }
-    val services: PlatformServices by lazy { androidPlatformServices(this, review, updates) }
+    val reminders: AndroidReminders by lazy { AndroidReminders(this) }
+    val services: PlatformServices by lazy { androidPlatformServices(this, review, updates, reminders) }
 }

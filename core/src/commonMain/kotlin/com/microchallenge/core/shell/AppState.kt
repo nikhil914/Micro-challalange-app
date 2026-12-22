@@ -2,6 +2,7 @@ package com.microchallenge.core.shell
 
 import com.microchallenge.core.challenges.ChallengeSession
 import com.microchallenge.core.engine.Countdown
+import com.microchallenge.core.engine.DailyReminder
 import com.microchallenge.core.engine.Rank
 import com.microchallenge.core.engine.XpGain
 import com.microchallenge.core.model.ChallengeResult
@@ -53,6 +54,8 @@ sealed interface Screen {
         /** Ask the OS for its store review card once the results are shown (once per install). */
         val askReview: Boolean = false,
         val archiveDay: Long? = null,
+        /** Offer the daily reminder under the results (once per install, see DailyReminder.shouldOffer). */
+        val offerReminder: Boolean = false,
     ) : Screen
     /** Past Dailies of the last [com.microchallenge.core.shell.AppController.ARCHIVE_DAYS] days. */
     data object Archive : Screen
@@ -72,6 +75,10 @@ data class AppSettings(
     val autoStartOnOpen: Boolean = false,
     /** Sound effects; off by default (roadmap). */
     val soundOn: Boolean = false,
+    /** One local notification a day; off until the player opts in. */
+    val reminderOn: Boolean = false,
+    /** Reminder time as minutes after local midnight. */
+    val reminderMinutes: Int = DailyReminder.DEFAULT_MINUTES,
 )
 
 /** Everything the shell UI renders from, as one immutable snapshot. */

@@ -12,6 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
  * (core, unit tested); this class only owns it and exposes its [state].
  */
 class MainViewModel(services: PlatformServices) : ViewModel() {
-    val controller = AppController(services.store, services.clock)
+    val controller = AppController(services.store, services.clock, remindersSupported = services.reminders.supported)
     val state: StateFlow<AppState> = controller.state
 }

@@ -17,10 +17,17 @@ class MainActivity : ComponentActivity() {
     // Play's update screens report back here; the outcome arrives through PlayAppUpdater's listener.
     private val updateLauncher = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { }
 
+    // Android 13+ notification permission, asked only when the player turns the daily reminder on.
+    private val reminders get() = (application as MicroMindApplication).reminders
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        reminders.onPermissionResult(granted)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         updates.launcher = updateLauncher
+        reminders.permissionLauncher = notificationPermission
         if (savedInstanceState == null) handleIntent(intent)
         setContent { App(services) }
     }
@@ -37,6 +44,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (updates.launcher === updateLauncher) updates.launcher = null
+        if (reminders.permissionLauncher === notificationPermission) reminders.permissionLauncher = null
         super.onDestroy()
     }
 
