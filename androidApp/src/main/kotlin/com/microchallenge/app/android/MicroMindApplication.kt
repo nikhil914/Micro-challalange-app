@@ -12,5 +12,5 @@ class MicroMindApplication : Application() {
     val review: PlayReviewPrompt by lazy { PlayReviewPrompt(this) }
     val updates: PlayAppUpdater by lazy { PlayAppUpdater(this) }
     val reminders: AndroidReminders by lazy { AndroidReminders(this) }
-    val services: PlatformServices by lazy { androidPlatformServices(this, review, updates, reminders) }
+    val services: PlatformServices by lazy { androidPlatformServices(this, review, updates, reminders, AndroidHomeWidget(this)) }
 }

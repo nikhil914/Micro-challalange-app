@@ -2,6 +2,11 @@
     <string name="app_name">MicroMind</string>
     <string name="shortcut_daily">Daily challenge</string>
     <string name="shortcut_stats">My stats</string>
+    <string name="widget_description">Your streak and today\'s Daily, one tap to play</string>
+    <string name="widget_daily_label">Today\'s Daily</string>
+    <string name="widget_preview_title">Orbit Hop</string>
+    <string name="widget_preview_status">Ready  ·  60s</string>
+    <string name="widget_play">Play</string>
     <string name="reminder_channel">Daily reminder</string>
     <string name="reminder_channel_description">One nudge a day for the Daily, only on days you haven\'t played yet</string>
 </resources>

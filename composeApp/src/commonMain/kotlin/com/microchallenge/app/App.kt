@@ -62,6 +62,7 @@ fun App(services: PlatformServices) {
         services.updates.check()
         onStopOrDispose {
             controller.onBackground()
+            services.widget.refresh()
             services.sound.pause()
         }
     }
@@ -70,6 +71,10 @@ fun App(services: PlatformServices) {
     LaunchedEffect(services, state.settings.reminderOn, state.settings.reminderMinutes) {
         services.reminders.sync(state.settings.reminderOn, state.settings.reminderMinutes)
     }
+
+    // Home-screen widget: redraw once a play is saved (streak, Daily done).
+    val showingResult = state.screen is Screen.Result
+    LaunchedEffect(services, showingResult) { if (showingResult) services.widget.refresh() }
 
     // Immersive system UI only while a game is running.
     val playing = state.screen is Screen.Playing

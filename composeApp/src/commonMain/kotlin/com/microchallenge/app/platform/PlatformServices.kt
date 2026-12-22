@@ -19,4 +19,5 @@ class PlatformServices(
     val chrome: SystemChrome = SystemChrome { },
     val updates: AppUpdater = AppUpdater.None,
     val reminders: ReminderScheduler = ReminderScheduler.None,
+    val widget: HomeWidgetRefresher = HomeWidgetRefresher.None,
 )

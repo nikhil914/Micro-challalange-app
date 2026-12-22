@@ -137,7 +137,12 @@ class ReminderRescheduleReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
-            -> AndroidReminders.rescheduleFromStore(context)
+            -> {
+                AndroidReminders.rescheduleFromStore(context)
+                // A new day or zone can mean a new Daily on the widget.
+                DailyWidgetProvider.refreshAll(context)
+                DailyWidgetProvider.scheduleMidnight(context)
+            }
         }
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget card: Palette.Surface1 with a faint top edge, rounded like the system widget corners. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#FF241F4A"
+        android:endColor="#FF15112E" />
+    <corners android:radius="24dp" />
+    <stroke android:width="1dp" android:color="#33FFFFFF" />
+</shape>
