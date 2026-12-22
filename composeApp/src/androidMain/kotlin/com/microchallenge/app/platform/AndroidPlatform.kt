@@ -31,6 +31,7 @@ fun androidPlatformServices(
     review: ReviewPrompt = ReviewPrompt { },
     updates: AppUpdater = AppUpdater.None,
     reminders: ReminderScheduler = ReminderScheduler.None,
+    widget: HomeWidgetRefresher = HomeWidgetRefresher.None,
 ): PlatformServices {
     val app = context.applicationContext
     return PlatformServices(
@@ -42,5 +43,6 @@ fun androidPlatformServices(
         review = review,
         updates = updates,
         reminders = reminders,
+        widget = widget,
     )
 }

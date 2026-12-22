@@ -39,6 +39,19 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- Home-screen widget: streak, today's Daily and a Play button. -->
+        <receiver
+            android:name=".DailyWidgetProvider"
+            android:exported="false"
+            android:label="@string/shortcut_daily">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_daily_info" />
+        </receiver>
+
         <!-- Daily reminder alarm; only the app's own PendingIntent reaches it. -->
         <receiver
             android:name=".ReminderAlarmReceiver"

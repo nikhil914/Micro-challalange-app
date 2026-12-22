@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palette.Primary pill for the widget's Play button. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF7C5CFF" />
+    <corners android:radius="20dp" />
+</shape>
